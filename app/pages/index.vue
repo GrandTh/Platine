@@ -39,6 +39,19 @@ function joinRoom() {
   }
 }
 
+// --- Reprendre la dernière room (si elle existe encore) ---
+const { room: lastRoom } = useLastRoom()
+function resumeRoom() {
+  if (lastRoom.value) navigateTo(`/room/${lastRoom.value.code}`)
+}
+// Durée totale de la file en libellé court (« 38 min », « 1 h 05 »).
+function fmtQueueTime(s: number) {
+  if (!s) return ''
+  const h = Math.floor(s / 3600)
+  const m = Math.round((s % 3600) / 60)
+  return h ? `${h} h ${m.toString().padStart(2, '0')}` : `${m} min`
+}
+
 // --- Modale « Nouveautés » ---
 // Affichée une fois par version non encore vue, sauf si désactivée par l'user.
 const WN_SEEN = 'platine:whatsnew:seen'
@@ -81,18 +94,64 @@ function closeWhatsNew(dontShowAgain: boolean) {
         {{ t('home.tagline') }}
       </p>
 
-      <div class="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+      <div class="mt-10 flex w-full flex-col gap-3 sm:w-auto">
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button
+            class="group cursor-pointer rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/30 transition hover:scale-[1.03] hover:shadow-fuchsia-500/50"
+            @click="openCreate"
+          >
+            {{ t('home.create') }}
+          </button>
+          <button
+            class="cursor-pointer rounded-2xl border border-white/15 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur-xl transition hover:bg-white/20"
+            @click="showJoin = true"
+          >
+            {{ t('home.join') }}
+          </button>
+        </div>
+
+        <!-- Reprendre la dernière room, si elle est encore en vie. Largeur alignée
+             sur le bloc de boutons (stretch) → responsive à tous les breakpoints. -->
         <button
-          class="group cursor-pointer rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/30 transition hover:scale-[1.03] hover:shadow-fuchsia-500/50"
-          @click="openCreate"
+          v-if="lastRoom"
+          class="group flex cursor-pointer flex-col gap-2.5 rounded-2xl border border-white/12 bg-white/[0.055] px-4 py-3.5 text-left backdrop-blur-xl transition hover:bg-white/10"
+          @click="resumeRoom"
         >
-          {{ t('home.create') }}
-        </button>
-        <button
-          class="cursor-pointer rounded-2xl border border-white/15 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur-xl transition hover:bg-white/20"
-          @click="showJoin = true"
-        >
-          {{ t('home.join') }}
+          <div class="flex items-center gap-2.5">
+            <span class="relative flex size-2.5 shrink-0">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/40" />
+              <span class="relative inline-flex size-2.5 rounded-full bg-emerald-400" />
+            </span>
+            <span class="truncate text-[15px] font-semibold">{{ t('home.resumeTitle') }}</span>
+            <span class="ml-auto shrink-0 font-mono text-sm font-semibold tracking-[0.18em] text-white/80">{{ lastRoom.code }}</span>
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-4 shrink-0 text-white/40 transition group-hover:translate-x-0.5"
+            />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70">
+              <UIcon
+                name="i-lucide-music"
+                class="size-3.5 text-white/50"
+              />{{ lastRoom.trackCount }} {{ lastRoom.trackCount > 1 ? t('home.resumeTracks') : t('home.resumeTrack') }}
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70">
+              <UIcon
+                name="i-lucide-users"
+                class="size-3.5 text-white/50"
+              />{{ lastRoom.memberCount }} {{ t('home.resumeOnline') }}
+            </span>
+            <span
+              v-if="fmtQueueTime(lastRoom.totalDuration)"
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70"
+            >
+              <UIcon
+                name="i-lucide-clock"
+                class="size-3.5 text-white/50"
+              />{{ fmtQueueTime(lastRoom.totalDuration) }}
+            </span>
+          </div>
         </button>
       </div>
     </main>

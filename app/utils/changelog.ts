@@ -35,6 +35,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.5.0',
+    date: '2026-07-29',
+    features: [
+      {
+        fr: 'Depuis l\'accueil, revenez en un clic dans votre dernière room si elle est encore ouverte, avec un aperçu du nombre de titres, de personnes présentes et de la durée en file.',
+        en: 'From the home page, jump back into your last room in one click if it\'s still open, with a preview of the number of tracks, people and queue length.'
+      }
+    ]
+  },
+  {
     version: '1.4.0',
     date: '2026-07-10',
     features: [

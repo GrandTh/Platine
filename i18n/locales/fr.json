@@ -7,7 +7,11 @@
     "badge": "Rooms privées · YouTube",
     "tagline": "Une room, une file partagée. Ajoutez vos sons, votez, et écoutez ensemble en temps réel.",
     "create": "Créer une room",
-    "join": "Rejoindre une room"
+    "join": "Rejoindre une room",
+    "resumeTitle": "Revenir dans votre room",
+    "resumeTrack": "titre",
+    "resumeTracks": "titres",
+    "resumeOnline": "en ligne"
   },
   "footer": {
     "privacy": "Confidentialité",

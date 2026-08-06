@@ -37,6 +37,12 @@ const {
 } = useRoomLifecycle(roomId.value, uid, wantHost, urlMode)
 const muted = computed(() => mode.value === 'speaker' && !isHost.value)
 
+// Mémorise cette room comme « dernière room » (proposée depuis la home pour y
+// revenir) dès qu'elle est confirmée existante.
+watch(ready, (r) => {
+  if (r && exists.value) rememberLastRoom(roomId.value)
+})
+
 // Bascule « un seul ordi » ↔ « plusieurs ordi » (hôte uniquement, vérifié serveur).
 // `modeSwitching` désactive le bouton + montre un loader le temps de l'appel →
 // pas de spam / de requêtes concurrentes.

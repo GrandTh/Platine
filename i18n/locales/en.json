@@ -7,7 +7,11 @@
     "badge": "Private rooms · YouTube",
     "tagline": "One room, one shared queue. Add your tracks, vote, and listen together in real time.",
     "create": "Create a room",
-    "join": "Join a room"
+    "join": "Join a room",
+    "resumeTitle": "Back to your room",
+    "resumeTrack": "track",
+    "resumeTracks": "tracks",
+    "resumeOnline": "online"
   },
   "footer": {
     "privacy": "Privacy",
