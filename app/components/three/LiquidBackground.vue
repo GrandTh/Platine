@@ -63,6 +63,12 @@ void main() {
 }
 `
 
+// Cadre d'origine 40×24 (le motif est réglé dessus) ; le plan réel est
+// élargi pour qu'aucun bord ne soit visible, même en 32:9 (5120×1440).
+const PLANE_W = 40
+const PLANE_H = 24
+const PLANE_WIDEN = 4
+
 const fragmentShader = /* glsl */ `
 varying vec2 vUv;
 uniform float uTime;
@@ -75,7 +81,11 @@ uniform float uVeil;
 ${noiseGLSL}
 
 void main() {
-  vec2 uv = vUv;
+  // Le plan est PLANE_WIDEN fois plus large que le cadre d'origine (40 unités)
+  // pour couvrir les écrans ultra-larges (32:9). On ramène x dans le repère
+  // d'origine : motif et vignettage identiques au centre, le bruit continue
+  // simplement au-delà.
+  vec2 uv = vec2((vUv.x - 0.5) * ${PLANE_WIDEN.toFixed(1)} + 0.5, vUv.y);
   float t = uTime * 0.08;
 
   // Plusieurs couches de bruit pour un mélange organique et liquide.
@@ -92,7 +102,7 @@ void main() {
 
   // Léger vignettage pour concentrer la lumière au centre.
   float d = distance(uv, vec2(0.5));
-  col *= 1.0 - d * 0.55;
+  col *= max(0.0, 1.0 - d * 0.55);
 
   // Voile anthracite : la couleur de la pochette reste présente mais assourdie,
   // pour que l'interface (tokens ground/surface) garde la main.
@@ -141,6 +151,6 @@ onBeforeRender(({ elapsed }) => {
     :position="[0, 0, -6]"
     :material="material"
   >
-    <TresPlaneGeometry :args="[40, 24]" />
+    <TresPlaneGeometry :args="[PLANE_W * PLANE_WIDEN, PLANE_H]" />
   </TresMesh>
 </template>
