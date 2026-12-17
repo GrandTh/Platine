@@ -48,7 +48,7 @@ export function useActivity(
     timers.delete(id)
   }
 
-  /** Ajoute une ligne (utilisé aussi par les boutons de debug). */
+  /** Ajoute une ligne. */
   function push(item: Omit<ActivityItem, 'id'>) {
     const id = nextId++
     const next = [...items.value, { ...item, id }]

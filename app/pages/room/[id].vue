@@ -2,7 +2,7 @@
 import type { PerspectiveCamera } from 'three'
 import { emojiToCode, twemojiUrl, useEmotes } from '~/composables/useEmotes'
 import { useHistory, type HistoryItem } from '~/composables/useHistory'
-import type { ActivityItem, ActivityKind } from '~/composables/useActivity'
+import type { ActivityItem } from '~/composables/useActivity'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -152,7 +152,7 @@ const {
 // Fil d'activité : « Sam a voté pour X », « Léa a ajouté Y »… déduit du temps
 // réel déjà reçu. À gauche au-dessus des emojis (md+), dans la poignée du
 // panneau du bas sur téléphone.
-const { items: activity, push: pushActivity } = useActivity(tracks, members, uid)
+const { items: activity } = useActivity(tracks, members, uid)
 function activityText(a: ActivityItem): string {
   if (a.kind === 'voted') return t('room.activity.voted', { title: a.title })
   if (a.kind === 'added') return t('room.activity.added', { title: a.title })
@@ -161,39 +161,8 @@ function activityText(a: ActivityItem): string {
 }
 const latestActivity = computed(() => activity.value.at(-1) ?? null)
 
-// ── Debug (hors production) : simule chaque évènement localement, sans rien
-// écrire en base, pour régler l'affichage sans être plusieurs dans la room.
-const debugEnabled = useRuntimeConfig().public.debug === true
-const debugOpen = ref(false)
-const debugSkip = ref<{ uid: string, count: number } | null>(null)
-let debugSkipTimer: ReturnType<typeof setTimeout> | undefined
-const DEBUG_TITLES = ['Grand large', 'Minuit pile', 'Papier peint', 'Sable chaud']
-function debugTitle() {
-  const pool = sorted.value.length ? sorted.value.map(x => x.title) : DEBUG_TITLES
-  return pool[Math.floor(Math.random() * pool.length)]!
-}
-function simulate(kind: ActivityKind | 'skip') {
-  const fake = crypto.randomUUID()
-  if (kind === 'skip') {
-    const count = Math.min((debugSkip.value?.count ?? 0) + 1, Math.max(2, quorum.value))
-    debugSkip.value = { uid: fake, count }
-    clearTimeout(debugSkipTimer)
-    debugSkipTimer = setTimeout(() => {
-      debugSkip.value = null
-    }, 6000)
-    return
-  }
-  if (kind === 'addedMany') pushActivity({ uid: fake, kind, count: 2 + Math.floor(Math.random() * 20) })
-  else if (kind === 'joined') pushActivity({ uid: fake, kind })
-  else pushActivity({ uid: fake, kind, title: debugTitle() })
-}
-
-// Popup de vote pour passer : état réel, ou simulé par le debug.
+// Popup de vote pour passer (null quand personne n'a voté).
 const skipToast = computed(() => {
-  const d = debugSkip.value
-  if (d) {
-    return { name: nameFor(d.uid), color: colorFor(d.uid), count: d.count, quorum: Math.max(2, quorum.value) }
-  }
   if (!skipActive.value || !nowPlaying.value) return null
   return { name: lastVoterName.value || '?', color: lastVoterColor.value, count: skipCount.value, quorum: quorum.value }
 })
@@ -1245,39 +1214,6 @@ async function copyLink() {
         {{ activityText(a) }}
       </li>
     </TransitionGroup>
-
-    <!-- Debug (hors production) : simule chaque évènement localement. À droite
-         de la scène (à gauche il chevauchait le fil d'activité sur les écrans
-         peu hauts), juste avant le panneau ou son rail replié. -->
-    <div
-      v-if="debugEnabled"
-      class="pointer-events-auto absolute right-3 top-1/2 z-50 flex -translate-y-1/2 flex-col items-end gap-1.5"
-      :class="panelCollapsed ? 'lg:right-20' : 'lg:right-[26.5rem]'"
-    >
-      <button
-        class="cursor-pointer rounded-full border border-dashed border-caution/60 bg-surface px-3 py-1 font-mono text-xs text-caution"
-        :aria-expanded="debugOpen"
-        @click="debugOpen = !debugOpen"
-      >
-        debug
-      </button>
-      <template v-if="debugOpen">
-        <button
-          v-for="b in ([
-            ['voted', 'Simuler : vote'],
-            ['added', 'Simuler : ajout'],
-            ['addedMany', 'Simuler : import playlist'],
-            ['joined', 'Simuler : arrivée'],
-            ['skip', 'Simuler : vote pour passer']
-          ] as const)"
-          :key="b[0]"
-          class="cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2 transition hover:bg-surface-3 hover:text-ink"
-          @click="simulate(b[0])"
-        >
-          {{ b[1] }}
-        </button>
-      </template>
-    </div>
 
     <!-- Barre des emotes récentes + bouton « … » (tous les emojis).
          Mobile : horizontale, juste sous le titre du lecteur (top = haut du
