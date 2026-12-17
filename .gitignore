@@ -29,3 +29,12 @@ logs
 # Doc d'archi interne (local uniquement, non commitée)
 CLAUDE.md
 CLAUDE.local.md
+.env*
+
+# Tests (rapports Playwright, base Supabase éphémère de la CI)
+test-results
+playwright-report
+.e2e-supabase
+
+# Captures de l’audit Hallmark
+.hallmark

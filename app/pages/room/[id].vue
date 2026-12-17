@@ -396,6 +396,17 @@ watch(currentTrackId, () => {
   skipMenuOpen.value = false
 })
 
+// Couleur de l'auteur d'un morceau : fondu de la gauche vers la droite sur la
+// ligne de la file (alpha hex de départ, s'éteint à `stop` %). Remplace la
+// barre inset, qui suivait l'arrondi de la ligne et faisait une parenthèse.
+// Couleur franche sur le bord (numéro / icône), puis chute à 17 % (2b) là où
+// commence le texte (36px) : même avec les teintes claires de la palette
+// (jaune, citron), titre et artiste gardent un contraste ≥ 4.5:1.
+function memberFade(addedBy: string, alpha: string, stop: number) {
+  const c = colorFor(addedBy)
+  return `linear-gradient(to right, ${c}${alpha} 0, ${c}2b 36px, transparent ${stop}%)`
+}
+
 // Vide la file à venir (hôte) : supprime tous les morceaux sauf celui en cours.
 function clearUpNext() {
   if (!isHost.value) return
@@ -423,6 +434,21 @@ function submitSearch() {
 }
 
 // Repli de la sidebar (desktop ≥ lg uniquement), mémorisé par navigateur.
+// WebGL indisponible → repli 2D au lieu de la scène 3D (sinon erreur 500).
+const webgl = useWebglSupport()
+
+// Ce qui est centré à l'écran (wordmark, encart de vote, barre du bas) se
+// recentre sur la zone à gauche du panneau quand il est ouvert (≥ lg).
+const panelShiftClass = computed(() => ['panel-shift', panelCollapsed.value ? '' : 'panel-shift-on'])
+
+// Onglets du panneau (libellés écrits + compteur facultatif).
+const panelTabs = computed(() => [
+  { id: 'queue' as const, label: t('panel.playlist'), count: tracks.value.length },
+  { id: 'search' as const, label: t('panel.search') },
+  { id: 'members' as const, label: t('panel.members'), count: members.value.length },
+  { id: 'history' as const, label: t('panel.history') }
+])
+
 const PANEL_KEY = 'platine:panelCollapsed'
 const panelCollapsed = ref(false)
 function togglePanel() {
@@ -566,6 +592,57 @@ watch(tvMode, (on) => {
 const cameraRef = shallowRef<PerspectiveCamera | null>(null)
 watch(cameraRef, cam => cam?.lookAt(0, 0, 0))
 
+// Cadrage du disque : sur desktop (lg+), le panneau de droite (w-96 + pr-6 =
+// 408px) mange l'écran ; on centre le disque dans la place restante et on le
+// réduit s'il n'y tient pas (sinon il passait sous le panneau à 1280).
+// Conversion px → unités monde : hauteur visible au plan de l'origine =
+// 2·d·tan(fov/2), d = distance caméra–origine (caméra [0, 1.5, 6.8], fov 45).
+const CAM_DIST = Math.hypot(1.5, 6.8)
+const VISIBLE_H = 2 * CAM_DIST * Math.tan((45 / 2) * Math.PI / 180)
+const PANEL_PX = 400 // lg:w-[25rem]
+const DISC_RATIO = 0.71 // diamètre du disque à l'écran ≈ 0.71 × hauteur du viewport
+const viewport = ref({ w: 1440, h: 900 })
+const discTarget = computed(() => {
+  const { w, h } = viewport.value
+  const panelOpen = w >= 1024 && !panelCollapsed.value
+  const avail = panelOpen ? w - PANEL_PX : w
+  const scale = Math.min(1, (avail * 0.85) / (DISC_RATIO * h))
+  const shiftPx = (w - avail) / 2
+  return { x: -shiftPx * (VISIBLE_H / h), scale }
+})
+// Valeurs animées vers la cible (le panneau glisse en 300ms ; le disque suit
+// au lieu de sauter). Instantané si l'utilisateur réduit les animations.
+const disc = ref({ x: 0, scale: 1 })
+let discRaf = 0
+function stepDisc() {
+  const t = discTarget.value
+  const d = disc.value
+  const nx = d.x + (t.x - d.x) * 0.15
+  const ns = d.scale + (t.scale - d.scale) * 0.15
+  const done = Math.abs(t.x - nx) < 0.001 && Math.abs(t.scale - ns) < 0.001
+  disc.value = done ? { ...t } : { x: nx, scale: ns }
+  discRaf = done ? 0 : requestAnimationFrame(stepDisc)
+}
+function onViewportResize() {
+  viewport.value = { w: window.innerWidth, h: window.innerHeight }
+}
+watch(discTarget, () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    disc.value = { ...discTarget.value }
+    return
+  }
+  if (!discRaf) discRaf = requestAnimationFrame(stepDisc)
+})
+onMounted(() => {
+  onViewportResize()
+  disc.value = { ...discTarget.value } // pas d'animation au premier rendu
+  window.addEventListener('resize', onViewportResize)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onViewportResize)
+  cancelAnimationFrame(discRaf)
+})
+
 // Copier le lien d'invitation — URL propre (code seul), sans les paramètres
 // host/source/mode : les invités ne doivent pas hériter du rôle d'hôte.
 const copied = ref(false)
@@ -638,9 +715,10 @@ async function copyLink() {
     class="relative h-dvh w-full overflow-hidden bg-ground text-ink"
     :style="{ '--album-color': vibrantHex }"
   >
-    <!-- Scène 3D plein écran (coupée en mode TV pour économiser le GPU) -->
+    <!-- Scène 3D plein écran (coupée en mode TV pour économiser le GPU).
+         Montée seulement si WebGL est disponible (sinon repli 2D plus bas). -->
     <TresCanvas
-      v-if="!tvMode"
+      v-if="!tvMode && webgl"
       :clear-color="darkMutedHex"
       render-mode="always"
       :dpr="[1, 2]"
@@ -654,8 +732,12 @@ async function copyLink() {
 
       <ThreeSceneEnvironment />
       <ThreeLiquidBackground :palette="palette" />
-      <!-- Léger décalage vers le haut pour mieux centrer le disque à l'écran -->
-      <TresGroup :position="[0, 0.35, 0]">
+      <!-- Léger décalage vers le haut pour mieux centrer le disque à l'écran ;
+           x/échelle : centré dans la place laissée par le panneau (discTarget). -->
+      <TresGroup
+        :position="[disc.x, 0.35, 0]"
+        :scale="[disc.scale, disc.scale, disc.scale]"
+      >
         <ThreeVinylRecord
           :cover-src="coverSrc"
           :accent="vibrantHex"
@@ -681,20 +763,45 @@ async function copyLink() {
       />
     </TresCanvas>
 
+    <!-- Repli sans WebGL : lueur de la pochette + disque 2D qui tourne pendant
+         la lecture (figé si l'utilisateur réduit les animations). -->
+    <div
+      v-else-if="!tvMode && webgl === false"
+      aria-hidden="true"
+      class="vinyl-fallback absolute inset-0 grid place-items-center"
+    >
+      <div
+        class="vinyl-2d grid size-[min(56vh,72vw)] place-items-center rounded-full"
+        :class="[panelShiftClass, playing && nowPlaying ? 'is-spinning' : '']"
+      >
+        <img
+          :src="coverSrc"
+          alt=""
+          class="size-[36%] rounded-full object-cover"
+          @error="($event.target as HTMLImageElement).src = '/sample-cover.svg'"
+        >
+      </div>
+    </div>
+
     <!-- ───────── Barre du haut ───────── -->
-    <header class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-5 md:p-8 lg:items-center">
-      <!-- Wordmark "Platine" centré (même logo que la home) -->
+    <header class="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-2 p-5 md:p-8">
+      <!-- Wordmark "Platine" centré (même logo que la home). Masqué sous sm :
+           sur téléphone, la ligne du haut garde la place pour le code room. -->
       <p
-        class="pointer-events-auto absolute left-1/2 top-6 flex -translate-x-1/2 items-center gap-2 text-lg font-semibold text-ink md:top-9"
+        class="pointer-events-auto absolute left-1/2 top-7 hidden -translate-x-1/2 items-center gap-2 text-lg font-semibold text-ink sm:flex md:top-10"
+        :class="panelShiftClass"
       >
         <PlatineMark class="size-5" />
         Platine
       </p>
 
-      <div class="pointer-events-auto flex items-center gap-3">
+      <!-- Une seule ligne à toutes les tailles : retour, code room, mode.
+           (Avant, le code passait dans une pile sous FR/EN sur mobile, et le
+           lecteur YouTube la recouvrait.) -->
+      <div class="pointer-events-auto flex min-w-0 items-center gap-2 lg:gap-3">
         <NuxtLink
           to="/"
-          class="grid size-10 place-items-center rounded-full border border-line bg-surface-2 transition hover:bg-surface-3"
+          class="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface-2 transition hover:bg-surface-3"
           :aria-label="t('room.home')"
         >
           <UIcon
@@ -703,87 +810,59 @@ async function copyLink() {
           />
         </NuxtLink>
 
-        <!-- Code room + mode : inline à gauche sur DESKTOP uniquement (lg+).
-             Sur mobile/tablette portrait, le code passe dans la pile sous FR. -->
-        <div class="hidden items-center gap-2 rounded-full border border-line bg-surface-2 px-4 py-2 lg:flex">
+        <!-- Code room. « privée » n'apparaît qu'à partir de sm. -->
+        <div class="flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 sm:px-4">
           <UIcon
             name="i-lucide-lock"
             class="size-3.5 text-ink-2"
           />
           <span class="font-mono text-sm font-medium">{{ roomId }}</span>
-          <span class="text-xs text-ink-3">{{ t('room.private') }}</span>
+          <span class="hidden text-xs text-ink-3 sm:inline">{{ t('room.private') }}</span>
         </div>
 
-        <!-- Mode d'écoute (desktop). Cliquable pour l'HÔTE → bascule le mode. -->
+        <!-- Mode d'écoute. Cliquable pour l'HÔTE → bascule le mode. Libellé à
+             partir de lg ; en dessous, icône seule (hôte uniquement). -->
         <component
           :is="isHost ? 'button' : 'div'"
-          class="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-2 transition lg:flex"
-          :class="isHost ? (modeSwitching ? 'cursor-wait opacity-60' : 'cursor-pointer hover:bg-surface-3') : ''"
+          class="h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface-2 transition lg:flex lg:w-auto lg:px-3"
+          :class="[
+            isHost ? 'flex w-10' : 'hidden',
+            isHost ? (modeSwitching ? 'cursor-wait opacity-60' : 'cursor-pointer hover:bg-surface-3') : ''
+          ]"
           :disabled="modeSwitching"
           :title="isHost ? t('room.modeToggle') : undefined"
+          :aria-label="isHost ? `${t('room.modeToggle')} (${mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach')})` : undefined"
           @click="toggleMode"
         >
           <UIcon
             :name="mode === 'speaker' ? 'i-lucide-volume-2' : 'i-lucide-laptop'"
             class="size-4 text-ink-2"
           />
-          <span class="text-xs text-ink-2">
+          <span class="hidden text-xs text-ink-2 lg:inline">
             {{ mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach') }}
           </span>
           <UIcon
             v-if="isHost"
             :name="modeSwitching ? 'i-lucide-loader-circle' : 'i-lucide-repeat'"
-            class="size-3 text-ink-3"
+            class="hidden size-3 text-ink-3 lg:block"
             :class="modeSwitching ? 'animate-spin' : ''"
           />
         </component>
       </div>
 
-      <div class="pointer-events-auto flex flex-col items-end gap-2">
-        <!-- Ligne du haut : FR/EN + Inviter (icône seule < lg, avec texte sur desktop) -->
-        <div class="flex items-center gap-2">
-          <LangSwitch />
-          <button
-            class="flex cursor-pointer items-center gap-2 rounded-full bg-ink px-3 py-2 text-sm font-semibold text-ground transition hover:opacity-90 lg:px-4"
-            :aria-label="t('room.invite')"
-            @click="copyLink"
-          >
-            <UIcon
-              :name="copied ? 'i-lucide-check' : 'i-lucide-link'"
-              class="size-4"
-            />
-            <span class="hidden lg:inline">{{ copied ? t('room.linkCopied') : t('room.invite') }}</span>
-          </button>
-        </div>
-
-        <!-- Sous FR/EN (mobile + tablette portrait uniquement) : code room -->
-        <div class="flex items-center gap-2 rounded-full border border-line bg-surface-2 px-4 py-2 lg:hidden">
-          <UIcon
-            name="i-lucide-lock"
-            class="size-3.5 text-ink-2"
-          />
-          <span class="font-mono text-sm font-medium">{{ roomId }}</span>
-          <span class="text-xs text-ink-3">{{ t('room.private') }}</span>
-        </div>
-
-        <!-- Bascule de mode (mobile) — HÔTE uniquement. -->
+      <!-- FR/EN + Inviter (icône seule < lg, avec texte sur desktop) -->
+      <div class="pointer-events-auto flex shrink-0 items-center gap-2">
+        <LangSwitch />
         <button
-          v-if="isHost"
-          class="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-4 py-2 transition hover:bg-surface-3 disabled:cursor-wait disabled:opacity-60 lg:hidden"
-          :disabled="modeSwitching"
-          :title="t('room.modeToggle')"
-          @click="toggleMode"
+          class="flex h-10 cursor-pointer items-center gap-2 rounded-full bg-ink px-3 text-sm font-semibold text-ground transition hover:opacity-90 lg:px-4"
+          :aria-label="t('room.invite')"
+          @click="copyLink"
         >
           <UIcon
-            :name="mode === 'speaker' ? 'i-lucide-volume-2' : 'i-lucide-laptop'"
-            class="size-4 text-ink-2"
+            :name="copied ? 'i-lucide-check' : 'i-lucide-link'"
+            class="size-4"
           />
-          <span class="text-xs text-ink-2">{{ mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach') }}</span>
-          <UIcon
-            :name="modeSwitching ? 'i-lucide-loader-circle' : 'i-lucide-repeat'"
-            class="size-3 text-ink-3"
-            :class="modeSwitching ? 'animate-spin' : ''"
-          />
+          <span class="hidden lg:inline">{{ copied ? t('room.linkCopied') : t('room.invite') }}</span>
         </button>
       </div>
     </header>
@@ -807,7 +886,8 @@ async function copyLink() {
     <Transition name="skip-toast">
       <div
         v-if="skipActive && nowPlaying"
-        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[320px] max-w-[90vw] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 shadow-2xl md:top-24"
+        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[320px] max-w-[90vw] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 md:top-24"
+        :class="panelShiftClass"
       >
         <div class="flex items-center gap-2">
           <span
@@ -846,6 +926,7 @@ async function copyLink() {
     <div
       v-if="nowPlaying"
       class="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 pb-28 lg:pb-5"
+      :class="panelShiftClass"
     >
       <!-- Titre centré sous le disque (mobile + tablette portrait uniquement ;
            sur desktop le titre est dans la vignette en haut à gauche). -->
@@ -882,17 +963,23 @@ async function copyLink() {
           @click="onTrackClick"
         >
           <!-- Piste : fond gris translucide, remplissage blanc -->
-          <div class="relative h-1.5 w-full origin-center rounded-full bg-surface-3 transition-transform group-hover:scale-y-150">
-            <div
-              class="absolute inset-y-0 left-0 rounded-full bg-album"
-              :style="{ width: `${progress * 100}%` }"
-            />
+          <!-- Remplissage et curseur bougent par transform (jamais width/left) :
+               le remplissage pleine largeur glisse dans une piste qui le rogne. -->
+          <div class="relative h-1.5 w-full origin-center transition-transform group-hover:scale-y-150">
+            <div class="absolute inset-0 overflow-hidden rounded-full bg-surface-3">
+              <div
+                class="absolute inset-0 rounded-full bg-album"
+                :style="{ transform: `translateX(${(progress - 1) * 100}%)` }"
+              />
+            </div>
             <!-- Curseur (handle) à la tête de lecture -->
             <div
               v-if="isHost"
-              class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
-              :style="{ left: `${progress * 100}%` }"
-            />
+              class="absolute inset-0"
+              :style="{ transform: `translateX(${progress * 100}%)` }"
+            >
+              <div class="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100" />
+            </div>
           </div>
         </div>
         <!-- Temps : actuel à gauche, total à droite -->
@@ -1077,8 +1164,11 @@ async function copyLink() {
       class="fixed inset-0 z-20"
       @click="emotePickerOpen = false"
     />
-    <!-- Barre des emotes récentes (bas gauche) + bouton « … » (tous les emojis) -->
-    <div class="pointer-events-auto absolute left-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:bottom-28 md:left-8 md:top-auto md:translate-y-0 md:flex-row lg:bottom-8">
+    <!-- Barre des emotes récentes + bouton « … » (tous les emojis).
+         Mobile : horizontale, juste sous le titre du lecteur (top = haut du
+         lecteur 5rem + hauteur 16:9 de sa largeur + bloc titre/artiste) → ne
+         recouvre plus le titre. md+ : en bas à gauche. -->
+    <div class="pointer-events-auto absolute left-3 top-[calc(5rem_+_min(400px,_100vw_-_1.5rem)_*_0.5625_+_3.75rem)] z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:top-auto md:bottom-28 md:left-8 lg:bottom-8">
       <button
         v-for="e in recentEmotes"
         :key="e.code"
@@ -1131,18 +1221,21 @@ async function copyLink() {
     </div>
 
     <!-- ───────── Panneau file d'attente ───────── -->
+    <!-- Desktop : colonne pleine hauteur collée à droite (bordure gauche), comme
+         la maquette ; le contenu démarre sous l'en-tête (pt-24), qui passe
+         au-dessus (z-40) pour que FR/EN et « Inviter » restent cliquables. -->
     <!-- pointer-events-none sur l'aside : sa zone transparente (haut, en
          desktop md:inset-y-0) ne doit pas intercepter les clics du header.
          Le panneau interne réactive les events. -->
     <aside
       ref="sheetRef"
-      class="pointer-events-auto fixed inset-x-0 bottom-0 z-30 h-[85dvh] px-2 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:bottom-auto lg:left-auto lg:flex lg:h-full lg:w-96 lg:items-center lg:px-0 lg:pr-6 lg:!translate-y-0"
+      class="pointer-events-auto fixed inset-x-0 bottom-0 z-30 h-[85dvh] px-2 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:bottom-auto lg:left-auto lg:flex lg:h-full lg:w-[25rem] lg:px-0 lg:!translate-y-0"
       :class="sheetDrag === null
         ? ['transition-transform duration-300 ease-out', sheetOpen ? 'translate-y-0' : 'translate-y-[calc(100%-96px)]', panelCollapsed ? 'panel-collapsed-lg' : '']
         : ''"
       :style="sheetDrag !== null ? { transform: `translateY(${sheetDrag}px)`, transition: 'none' } : undefined"
     >
-      <div class="pointer-events-auto relative flex h-full w-full flex-col rounded-t-3xl border border-line border-b-0 bg-surface p-4 lg:h-[80dvh] lg:rounded-3xl lg:border-b lg:p-5">
+      <div class="pointer-events-auto relative flex h-full w-full flex-col rounded-t-3xl border border-line border-b-0 bg-surface p-4 lg:h-full lg:rounded-none lg:border-0 lg:border-l lg:px-6 lg:pb-6 lg:pt-24">
         <!-- Poignée de repli (desktop) : colle au bord gauche du panneau -->
         <button
           class="absolute left-0 top-1/2 z-10 hidden h-16 w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink lg:flex"
@@ -1164,57 +1257,26 @@ async function copyLink() {
           <span class="h-1.5 w-10 rounded-full bg-line-strong" />
         </div>
 
-        <!-- Onglets (icônes) : playlist / recherche / membres -->
-        <div class="flex items-center gap-1 rounded-xl bg-surface p-1">
+        <!-- Onglets écrits (comme la maquette) : soulignés quand actifs, compteur
+             discret après le libellé. -->
+        <div
+          role="tablist"
+          class="flex shrink-0 border-b border-line"
+        >
           <button
-            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'queue' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
-            :title="t('panel.playlist')"
-            :aria-label="t('panel.playlist')"
-            @click="panelTab = 'queue'; openSheet()"
+            v-for="tab in panelTabs"
+            :key="tab.id"
+            role="tab"
+            :aria-selected="panelTab === tab.id"
+            class="-mb-px flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 border-b-2 px-1 text-sm transition-colors"
+            :class="panelTab === tab.id ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:text-ink'"
+            @click="panelTab = tab.id; openSheet()"
           >
-            <UIcon
-              name="i-lucide-list-music"
-              class="size-5"
-            />
-            <span class="rounded-full bg-surface-2 px-1.5 text-xs font-semibold">{{ tracks.length }}</span>
-          </button>
-          <button
-            class="flex flex-1 cursor-pointer items-center justify-center rounded-lg py-2 transition"
-            :class="panelTab === 'search' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
-            :title="t('panel.search')"
-            :aria-label="t('panel.search')"
-            @click="panelTab = 'search'; openSheet()"
-          >
-            <UIcon
-              name="i-lucide-search"
-              class="size-5"
-            />
-          </button>
-          <button
-            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'members' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
-            :title="t('panel.members')"
-            :aria-label="t('panel.members')"
-            @click="panelTab = 'members'; openSheet()"
-          >
-            <UIcon
-              name="i-lucide-users"
-              class="size-5"
-            />
-            <span class="rounded-full bg-surface-2 px-1.5 text-xs font-semibold">{{ members.length }}</span>
-          </button>
-          <button
-            class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'history' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
-            :title="t('panel.history')"
-            :aria-label="t('panel.history')"
-            @click="panelTab = 'history'; openSheet()"
-          >
-            <UIcon
-              name="i-lucide-history"
-              class="size-5"
-            />
+            <span class="truncate">{{ tab.label }}</span>
+            <span
+              v-if="tab.count !== undefined"
+              class="text-xs tabular-nums text-ink-3"
+            >{{ tab.count }}</span>
           </button>
         </div>
 
@@ -1321,7 +1383,7 @@ async function copyLink() {
                   <UIcon
                     v-if="m.muted"
                     name="i-lucide-ban"
-                    class="ml-1 inline size-3.5 align-text-bottom text-amber-400/80"
+                    class="ml-1 inline size-3.5 align-text-bottom text-caution/80"
                     :title="t('panel.mutedBadge')"
                   />
                 </span>
@@ -1340,7 +1402,7 @@ async function copyLink() {
                 <button
                   v-else-if="isHost"
                   class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition hover:bg-surface-2 disabled:cursor-not-allowed"
-                  :class="m.muted ? 'text-amber-400 hover:text-amber-300' : 'text-ink-3 hover:text-ink'"
+                  :class="m.muted ? 'text-caution hover:opacity-80' : 'text-ink-3 hover:text-ink'"
                   :disabled="moderatingUids.has(m.uid)"
                   :aria-label="m.muted ? t('panel.unmuteAria') : t('panel.muteAria')"
                   :title="m.muted ? t('panel.unmuteAria') : t('panel.muteAria')"
@@ -1365,7 +1427,7 @@ async function copyLink() {
           <!-- Droit d'ajout retiré par l'hôte → recherche/ajout désactivés -->
           <div
             v-if="iAmMuted"
-            class="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200"
+            class="flex items-center gap-2 rounded-xl border border-caution/30 bg-caution/10 px-3 py-2.5 text-sm text-caution"
           >
             <UIcon
               name="i-lucide-ban"
@@ -1373,9 +1435,11 @@ async function copyLink() {
             />
             {{ t('panel.mutedNotice') }}
           </div>
-          <!-- Barre de recherche -->
+          <!-- Barre de recherche : l'anneau de focus est porté par le cadre
+               (focus-within), pas par le champ → plus de double contour. -->
           <div
             v-else
+            data-focus-frame
             class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5"
           >
             <UIcon
@@ -1629,7 +1693,7 @@ async function copyLink() {
           </span>
           <button
             v-if="isHost"
-            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 h-8 rounded-lg px-2.5 text-xs font-medium transition"
             :class="autoplay ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink'"
             :aria-pressed="autoplay"
             :title="t('panel.autoplayHint')"
@@ -1668,11 +1732,11 @@ async function copyLink() {
           <li
             v-if="nowPlaying"
             class="now-playing group flex items-center gap-3 rounded-xl bg-surface-2 p-2.5 ring-1 ring-line-strong transition"
-            :style="{ boxShadow: `inset 3px 0 0 ${colorFor(nowPlaying.addedBy)}` }"
+            :style="{ backgroundImage: memberFade(nowPlaying.addedBy, 'b3', 45) }"
           >
             <UIcon
               name="i-lucide-audio-lines"
-              class="size-4 shrink-0 text-album"
+              class="size-4 shrink-0 text-ink"
             />
             <div class="min-w-0 flex-1">
               <MarqueeText
@@ -1687,7 +1751,7 @@ async function copyLink() {
             <!-- Retirer (auteur ou hôte) -->
             <button
               v-if="nowPlaying.addedBy === uid || isHost"
-              class="shrink-0 cursor-pointer text-ink-3 transition hover:text-ink"
+              class="-mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink"
               :aria-label="t('panel.remove')"
               @click="removeTrack(nowPlaying.id)"
             >
@@ -1715,7 +1779,7 @@ async function copyLink() {
               {{ t('panel.shuffle') }}
             </button>
             <button
-              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
+              class="flex cursor-pointer items-center gap-1.5 h-8 rounded-lg px-2.5 text-xs font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
               @click="clearUpNext"
             >
               <UIcon
@@ -1730,10 +1794,10 @@ async function copyLink() {
           <li
             v-for="(track, i) in upNext"
             :key="track.id"
-            class="group flex items-center gap-3 rounded-xl bg-surface p-2.5 transition"
-            :style="{ boxShadow: `inset 3px 0 0 ${colorFor(track.addedBy)}` }"
+            class="group flex items-center gap-3 rounded-xl bg-surface-2 p-2.5 transition"
+            :style="{ backgroundImage: memberFade(track.addedBy, '66', 25) }"
           >
-            <span class="w-4 shrink-0 text-center font-mono text-xs tabular-nums text-ink-3">{{ i + 1 }}</span>
+            <span class="w-4 shrink-0 text-center font-mono text-xs tabular-nums text-ink">{{ i + 1 }}</span>
             <div class="min-w-0 flex-1">
               <MarqueeText
                 :text="track.title"
@@ -1750,7 +1814,7 @@ async function copyLink() {
 
             <!-- Vote -->
             <button
-              class="flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition"
+              class="flex shrink-0 cursor-pointer items-center gap-1 h-8 rounded-full px-2.5 font-mono text-xs font-medium tabular-nums transition"
               :class="hasVoted(track)
                 ? 'bg-ink text-ground'
                 : 'bg-surface-2 text-ink hover:bg-surface-3'"
@@ -1767,7 +1831,7 @@ async function copyLink() {
             <!-- Retirer (auteur ou hôte) -->
             <button
               v-if="track.addedBy === uid || isHost"
-              class="shrink-0 cursor-pointer text-ink-3 transition hover:text-ink"
+              class="-mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink"
               :aria-label="t('panel.remove')"
               @click="removeTrack(track.id)"
             >
@@ -1912,6 +1976,50 @@ async function copyLink() {
    utilitaires translate de Tailwind v4, qui passent par la propriété
    `translate` et entrent en conflit avec lg:!translate-y-0). Animé par
    `transition-transform` déjà présent sur l'aside. */
+/* Repli sans WebGL */
+.vinyl-fallback {
+  background: radial-gradient(
+    ellipse 50% 45% at 50% 50%,
+    color-mix(in srgb, var(--album-color) 26%, transparent),
+    transparent 70%
+  );
+}
+.vinyl-2d {
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    var(--color-ground) 0 3px,
+    var(--color-surface) 3px 4px
+  );
+}
+.vinyl-2d.is-spinning {
+  animation: vinyl-2d-spin 6s linear infinite;
+}
+@keyframes vinyl-2d-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-2d.is-spinning {
+    animation: none;
+  }
+}
+
+/* Décalage d'une demi-largeur de panneau (25rem / 2). `transform` s'ajoute à
+   la propriété `translate` des utilitaires -translate-x-1/2. */
+@media (min-width: 1024px) {
+  .panel-shift {
+    transition: transform 300ms ease-out;
+  }
+  .panel-shift-on {
+    transform: translateX(-12.5rem);
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .panel-shift {
+    transition: none;
+  }
+}
 @media (min-width: 1024px) {
   .panel-collapsed-lg {
     transform: translateX(110%);
@@ -1974,10 +2082,12 @@ async function copyLink() {
 .skip-toast-leave-active {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
+/* Seulement Y : le centrage horizontal passe par la propriété `translate`
+   (-translate-x-1/2 de Tailwind v4), qui s'additionne à `transform`. */
 .skip-toast-enter-from,
 .skip-toast-leave-to {
   opacity: 0;
-  transform: translate(-50%, -10px);
+  transform: translateY(-10px);
 }
 
 /* Emotes flottantes : apparition par le bas, rotation figée (--rot),

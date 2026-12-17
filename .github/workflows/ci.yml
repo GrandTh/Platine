@@ -3,6 +3,7 @@ name: ci
 on: push
 
 jobs:
+  # Lint, types et tests unitaires (rapide, sans base de données).
   ci:
     runs-on: ${{ matrix.os }}
 
@@ -32,3 +33,51 @@ jobs:
 
       - name: Typecheck
         run: pnpm run typecheck
+
+      - name: Tests unitaires
+        run: pnpm run test
+
+  # Tests de bout en bout (non-régression) : vraie app buildée + Supabase local
+  # éphémère. YouTube n'est jamais appelé (recherche simulée, lecteur bloqué).
+  e2e:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Supabase local (base éphémère)
+        run: bash scripts/e2e-db.sh
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Navigateur Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Tests e2e
+        run: pnpm run test:e2e:run
+
+      - name: Rapport Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

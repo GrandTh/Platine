@@ -86,25 +86,15 @@ function closeWhatsNew(dontShowAgain: boolean) {
 
 <template>
   <div class="flex min-h-dvh flex-col bg-ground text-ink">
-    <!-- En-tête : logo + langue -->
-    <header class="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 pt-6 md:px-10 md:pt-8">
-      <NuxtLink
-        to="/"
-        class="flex items-center gap-2.5 text-lg font-semibold"
-      >
-        <PlatineMark class="size-[22px]" />
-        Platine
-      </NuxtLink>
-      <LangSwitch />
-    </header>
+    <SiteHeader />
 
     <!-- Hero : promesse + actions à gauche, démo d'une room à droite -->
-    <main class="mx-auto grid w-full max-w-[1120px] flex-1 grid-cols-1 items-center gap-12 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-6">
+    <main class="mx-auto grid w-full max-w-[1920px] flex-1 grid-cols-1 items-center gap-12 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-6 xl:gap-24 xl:px-16">
       <div class="flex min-w-0 flex-col gap-7">
-        <h1 class="min-w-0 text-[clamp(3.5rem,9vw,7rem)] font-medium leading-[0.92] tracking-[-0.045em] wrap-break-word">
+        <h1 class="min-w-0 text-[clamp(3.5rem,7.5vw,9.5rem)] font-medium leading-[0.92] tracking-[-0.045em] wrap-break-word">
           {{ t('home.headline') }}
         </h1>
-        <p class="max-w-[440px] text-lg leading-relaxed text-ink-2 md:text-[19px]">
+        <p class="max-w-[480px] text-lg leading-relaxed text-ink-2 md:text-[19px] xl:text-[21px]">
           {{ t('home.tagline') }}
         </p>
 
@@ -114,10 +104,6 @@ function closeWhatsNew(dontShowAgain: boolean) {
             @click="openCreate"
           >
             {{ t('home.create') }}
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="size-4"
-            />
           </button>
           <button
             class="inline-flex h-[50px] cursor-pointer items-center rounded-[10px] border border-line-strong px-[22px] font-medium text-ink transition-colors hover:border-ink-3"
@@ -130,7 +116,7 @@ function closeWhatsNew(dontShowAgain: boolean) {
         <!-- Reprendre la dernière room, si elle est encore en vie -->
         <button
           v-if="lastRoom"
-          class="group flex w-full max-w-[440px] cursor-pointer items-center gap-4 rounded-[10px] border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface"
+          class="group flex w-full max-w-[480px] cursor-pointer items-center gap-4 rounded-[10px] border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface"
           @click="resumeRoom"
         >
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -145,41 +131,10 @@ function closeWhatsNew(dontShowAgain: boolean) {
         </button>
       </div>
 
-      <HomeDemo />
+      <HomeDemo class="w-full lg:max-w-[380px] lg:justify-self-end xl:max-w-[460px]" />
     </main>
 
-    <!-- Pied de page : liens légaux, nouveautés, soutien, version -->
-    <footer class="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-t border-surface-2 px-6 pb-7 pt-5 text-sm md:px-10">
-      <nav class="flex flex-wrap gap-x-6 gap-y-2">
-        <NuxtLink
-          to="/confidentialite"
-          class="text-ink-2 transition-colors hover:text-ink"
-        >
-          {{ t('footer.privacy') }}
-        </NuxtLink>
-        <NuxtLink
-          to="/conditions"
-          class="text-ink-2 transition-colors hover:text-ink"
-        >
-          {{ t('footer.terms') }}
-        </NuxtLink>
-        <NuxtLink
-          to="/nouveautes"
-          class="text-ink-2 transition-colors hover:text-ink"
-        >
-          {{ t('footer.whatsNew') }}
-        </NuxtLink>
-        <a
-          href="https://ko-fi.com/platine"
-          target="_blank"
-          rel="noopener"
-          class="text-ink-2 transition-colors hover:text-ink"
-        >
-          {{ t('footer.support') }}
-        </a>
-      </nav>
-      <span class="text-sm tabular-nums text-ink-3">v{{ APP_VERSION }}</span>
-    </footer>
+    <SiteFooter />
 
     <!-- ───────── Modale : Créer une room ───────── -->
     <div

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, locale } = useI18n()
+const { locale } = useI18n()
 const isFr = computed(() => locale.value === 'fr')
 
 const updated = '2026-06-07'
@@ -16,19 +16,11 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="min-h-dvh bg-ground text-ink">
-    <div class="mx-auto max-w-2xl px-6 py-12 md:py-16">
-      <NuxtLink
-        to="/"
-        class="mb-8 inline-flex items-center gap-2 text-sm text-ink-3 transition hover:text-ink"
-      >
-        <UIcon
-          name="i-lucide-arrow-left"
-          class="size-4"
-        />
-        {{ t('footer.back') }}
-      </NuxtLink>
-
+  <div class="flex min-h-dvh flex-col bg-ground text-ink">
+    <SiteHeader />
+    <!-- Colonne de lecture étroite (~65 caractères) : texte long, lisible ;
+         l'en-tête et le pied de page, eux, prennent toute la largeur. -->
+    <div class="mx-auto w-full max-w-2xl flex-1 px-6 py-12 md:py-16">
       <!-- ───────────── FR ───────────── -->
       <article
         v-if="isFr"
@@ -44,12 +36,12 @@ useSeoMeta({
         </header>
 
         <p class="text-ink-2">
-          Platine (« nous », « le service »), accessible à l'adresse
+          Platine (« nous », « le service »), accessible à l’adresse
           <a
             href="https://platine.live"
             class="underline decoration-line-strong hover:text-ink"
           >platine.live</a>,
-          est une application web gratuite d'écoute musicale collaborative. La présente
+          est une application web gratuite d’écoute musicale collaborative. La présente
           politique explique quelles données nous traitons et comment.
         </p>
 
@@ -59,14 +51,14 @@ useSeoMeta({
           </h2>
           <p class="text-ink-2">
             Platine utilise les <strong>Services API YouTube</strong> (« YouTube API Services »)
-            pour permettre la recherche et la lecture de vidéos YouTube au sein de l'application.
-            En utilisant Platine, vous acceptez d'être lié par les
+            pour permettre la recherche et la lecture de vidéos YouTube au sein de l’application.
+            En utilisant Platine, vous acceptez d’être lié par les
             <a
               href="https://www.youtube.com/t/terms"
               target="_blank"
               rel="noopener"
               class="underline decoration-line-strong hover:text-ink"
-            >Conditions d'utilisation de YouTube</a>.
+            >Conditions d’utilisation de YouTube</a>.
             Le traitement de vos données par Google est régi par la
             <a
               href="https://policies.google.com/privacy"
@@ -76,10 +68,10 @@ useSeoMeta({
             >Politique de confidentialité de Google</a>.
           </p>
           <p class="text-ink-2">
-            La lecture des vidéos s'effectue exclusivement via le lecteur intégré officiel de
+            La lecture des vidéos s’effectue exclusivement via le lecteur intégré officiel de
             YouTube (YouTube IFrame Player). Platine ne télécharge, ne stocke ni ne ré-héberge
             aucun contenu vidéo ou audio. Platine accède uniquement à des données publiques de
-            YouTube via une clé API et <strong>n'accède à aucune donnée de votre compte Google</strong>.
+            YouTube via une clé API et <strong>n’accède à aucune donnée de votre compte Google</strong>.
           </p>
         </section>
 
@@ -91,15 +83,15 @@ useSeoMeta({
             Platine fonctionne <strong>sans création de compte</strong>. Nous traitons :
           </p>
           <ul class="list-disc space-y-1 pl-5 text-ink-2">
-            <li>un identifiant anonyme aléatoire stocké dans votre navigateur (localStorage) pour vous reconnaître au sein d'une room ;</li>
+            <li>un identifiant anonyme aléatoire stocké dans votre navigateur (localStorage) pour vous reconnaître au sein d’une room ;</li>
             <li>le pseudonyme que vous choisissez éventuellement ;</li>
-            <li>les données des rooms : code de la room, morceaux ajoutés (identifiants de vidéos YouTube et métadonnées d'affichage), votes et réactions ;</li>
+            <li>les données des rooms : code de la room, morceaux ajoutés (identifiants de vidéos YouTube et métadonnées d’affichage), votes et réactions ;</li>
             <li>des préférences locales (langue, volume) stockées dans votre navigateur ;</li>
             <li>les informations que vous nous communiquez volontairement si vous nous contactez (par ex. votre adresse e-mail).</li>
           </ul>
           <p class="text-ink-2">
             Nous ne collectons ni votre nom réel, ni votre adresse e-mail, ni aucune donnée
-            d'identification, sauf si vous nous écrivez.
+            d’identification, sauf si vous nous écrivez.
           </p>
         </section>
 
@@ -120,9 +112,9 @@ useSeoMeta({
           <p class="text-ink-2">
             Les données des rooms sont stockées via Supabase (base PostgreSQL) et le service est
             diffusé via Vercel. Les rooms sont <strong>éphémères</strong> : elles sont
-            automatiquement supprimées lorsqu'elles deviennent inactives. Les résultats de
+            automatiquement supprimées lorsqu’elles deviennent inactives. Les résultats de
             recherche peuvent être mis en cache temporairement afin de limiter les appels à
-            l'API YouTube.
+            l’API YouTube.
           </p>
         </section>
 
@@ -132,7 +124,7 @@ useSeoMeta({
           </h2>
           <p class="text-ink-2">
             Nous ne vendons pas vos données. Elles sont traitées par nos sous-traitants techniques
-            (Supabase pour l'hébergement des données, Vercel pour la diffusion, Google/YouTube pour
+            (Supabase pour l’hébergement des données, Vercel pour la diffusion, Google/YouTube pour
             la recherche et la lecture). La lecture des vidéos implique une communication directe
             entre votre navigateur et YouTube/Google.
           </p>
@@ -144,7 +136,7 @@ useSeoMeta({
           </h2>
           <p class="text-ink-2">
             Platine utilise le stockage local de votre navigateur (identifiant anonyme, pseudo,
-            langue, volume) et un cookie de préférence de langue. Platine n'utilise aucun cookie
+            langue, volume) et un cookie de préférence de langue. Platine n’utilise aucun cookie
             publicitaire ni de pistage. Le lecteur YouTube intégré peut, lui, déposer ses propres
             cookies, régis par Google.
           </p>
@@ -155,8 +147,8 @@ useSeoMeta({
             Vos droits
           </h2>
           <p class="text-ink-2">
-            Conformément au RGPD, vous disposez de droits d'accès, de rectification et de
-            suppression. L'essentiel de vos données étant anonyme et stocké localement, vous pouvez
+            Conformément au RGPD, vous disposez de droits d’accès, de rectification et de
+            suppression. L’essentiel de vos données étant anonyme et stocké localement, vous pouvez
             les effacer en vidant le stockage local de votre navigateur. Vous pouvez également gérer
             les autorisations liées à votre compte Google depuis vos
             <a
@@ -174,7 +166,7 @@ useSeoMeta({
             Enfants
           </h2>
           <p class="text-ink-2">
-            Le service n'est pas destiné aux enfants de moins de 13 ans (ou de l'âge minimum
+            Le service n’est pas destiné aux enfants de moins de 13 ans (ou de l’âge minimum
             applicable dans votre pays).
           </p>
         </section>
@@ -240,7 +232,7 @@ useSeoMeta({
               rel="noopener"
               class="underline decoration-line-strong hover:text-ink"
             >YouTube Terms of Service</a>.
-            Google's handling of your data is governed by the
+            Google’s handling of your data is governed by the
             <a
               href="https://policies.google.com/privacy"
               target="_blank"
@@ -314,7 +306,7 @@ useSeoMeta({
             Cookies and local storage
           </h2>
           <p class="text-ink-2">
-            Platine uses your browser's local storage (anonymous identifier, nickname, language,
+            Platine uses your browser’s local storage (anonymous identifier, nickname, language,
             volume) and a language-preference cookie. Platine uses no advertising or tracking
             cookies. The embedded YouTube player may set its own cookies, governed by Google.
           </p>
@@ -326,7 +318,7 @@ useSeoMeta({
           </h2>
           <p class="text-ink-2">
             Under the GDPR, you have rights of access, rectification and erasure. As most of your
-            data is anonymous and stored locally, you can erase it by clearing your browser's local
+            data is anonymous and stored locally, you can erase it by clearing your browser’s local
             storage. You can also manage permissions tied to your Google account from your
             <a
               href="https://myaccount.google.com/permissions"
@@ -371,5 +363,6 @@ useSeoMeta({
         </section>
       </article>
     </div>
+    <SiteFooter />
   </div>
 </template>

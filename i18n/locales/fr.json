@@ -15,8 +15,6 @@
     "resumeOpen": "Encore ouverte",
     "demo": {
       "aria": "Démo : une room où la file se remplit, les votes réordonnent les titres et le plus voté passe en lecture.",
-      "label": "Room de démo",
-      "fictional": "Titres fictifs",
       "nowPlaying": "En lecture",
       "you": "Vous",
       "added": "a ajouté « {title} »",

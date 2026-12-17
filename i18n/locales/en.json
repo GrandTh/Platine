@@ -15,8 +15,6 @@
     "resumeOpen": "Still open",
     "demo": {
       "aria": "Demo: a room where the queue fills up, votes reorder the tracks and the most voted one plays next.",
-      "label": "Demo room",
-      "fictional": "Made-up tracks",
       "nowPlaying": "Now playing",
       "you": "You",
       "added": "added “{title}”",

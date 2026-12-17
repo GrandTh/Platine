@@ -3,7 +3,7 @@
  * Pas de stockage : la même uid donne toujours la même couleur, donc la
  * bordure d'un morceau reste cohérente même si l'auteur a quitté la room.
  */
-// Palette partagée (membres par rang d'arrivée, et repli par hash).
+// Palette des membres : la couleur d'un membre = palette[hash(uid)].
 export const COLOR_PALETTE = [
   '#f43f5e', // rose
   '#fb923c', // orange

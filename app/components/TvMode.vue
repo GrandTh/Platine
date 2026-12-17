@@ -163,16 +163,21 @@ function onTrackClick(e: MouseEvent) {
         :class="isHost ? 'cursor-pointer' : ''"
         @click="onTrackClick"
       >
-        <div class="relative h-1.5 w-full rounded-full bg-surface-3 transition-transform group-hover:scale-y-150">
-          <div
-            class="absolute inset-y-0 left-0 rounded-full"
-            :style="{ width: `${progress * 100}%`, backgroundColor: accent }"
-          />
+        <!-- Remplissage et curseur bougent par transform (jamais width/left). -->
+        <div class="relative h-1.5 w-full transition-transform group-hover:scale-y-150">
+          <div class="absolute inset-0 overflow-hidden rounded-full bg-surface-3">
+            <div
+              class="absolute inset-0 rounded-full"
+              :style="{ transform: `translateX(${(progress - 1) * 100}%)`, backgroundColor: accent }"
+            />
+          </div>
           <div
             v-if="isHost"
-            class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
-            :style="{ left: `${progress * 100}%` }"
-          />
+            class="absolute inset-0"
+            :style="{ transform: `translateX(${progress * 100}%)` }"
+          >
+            <div class="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100" />
+          </div>
         </div>
       </div>
       <div class="mt-1.5 flex justify-between font-mono text-xs tabular-nums text-ink-3">

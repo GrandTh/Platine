@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { Color } from 'three'
-import { ShaderMaterial } from 'three'
+import { Color, ShaderMaterial } from 'three'
 import { useLoop } from '@tresjs/core'
 import type { AlbumPalette } from '~/composables/useAlbumPalette'
 
@@ -71,6 +70,8 @@ uniform vec3 uColorA;
 uniform vec3 uColorB;
 uniform vec3 uColorC;
 uniform vec3 uColorD;
+uniform vec3 uGround;
+uniform float uVeil;
 ${noiseGLSL}
 
 void main() {
@@ -93,6 +94,10 @@ void main() {
   float d = distance(uv, vec2(0.5));
   col *= 1.0 - d * 0.55;
 
+  // Voile anthracite : la couleur de la pochette reste présente mais assourdie,
+  // pour que l'interface (tokens ground/surface) garde la main.
+  col = mix(col, uGround, uVeil);
+
   gl_FragColor = vec4(col, 1.0);
 }
 `
@@ -106,7 +111,10 @@ const material = new ShaderMaterial({
     uColorA: { value: props.palette.vibrant.clone() },
     uColorB: { value: props.palette.lightVibrant.clone() },
     uColorC: { value: props.palette.darkVibrant.clone() },
-    uColorD: { value: props.palette.darkMuted.clone() }
+    uColorD: { value: props.palette.darkMuted.clone() },
+    // --color-ground (#0f0f0e), voile à 65 %
+    uGround: { value: new Color(0x0f0f0e) },
+    uVeil: { value: 0.65 }
   }
 })
 

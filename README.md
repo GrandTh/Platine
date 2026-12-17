@@ -82,3 +82,20 @@ pnpm dev             # lance l'app sur la base locale
 
 npx supabase stop    # arrête la base (les données locales sont conservées)
 ```
+
+## 🧪 Tests
+
+```bash
+pnpm test         # tests unitaires (Vitest) : tri de la file, quorum, couleurs, i18n, tokens
+pnpm test:e2e     # build de prod + tests de bout en bout (Playwright) sur :3100
+pnpm test:e2e:run # e2e seuls, si le build est déjà fait
+```
+
+Les tests e2e pilotent la vraie app contre la base Supabase du `.env` (ta base
+locale). YouTube n'est jamais appelé : la recherche est simulée et le lecteur
+bloqué. Pour une base jetable (comme en CI) : `bash scripts/e2e-db.sh`, qui
+écrit ses variables dans `.e2e-supabase/.env` (à arrêter avec
+`npx supabase stop` depuis `.e2e-supabase/`).
+
+En CI (`.github/workflows/ci.yml`), à chaque push : lint, typecheck et tests
+unitaires, puis les e2e sur une base Supabase éphémère.

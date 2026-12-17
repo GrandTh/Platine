@@ -78,13 +78,8 @@ export function useQueue(roomId: string, uid: string, shuffleSeed?: Ref<string |
   // Les morceaux votés gardent donc toujours la priorité sur les 0-vote.
   const sorted = computed(() => {
     const seed = shuffleSeed?.value
-    return [...tracks.value].sort((a, b) => {
-      if (b.voters.length !== a.voters.length) return b.voters.length - a.voters.length
-      if (seed && a.voters.length === 0) {
-        return seededRank(a.id, seed) - seededRank(b.id, seed)
-      }
-      return a.createdAt - b.createdAt
-    })
+    const key = (t: QueueTrack) => ({ id: t.id, votes: t.voters.length, createdAt: t.createdAt })
+    return [...tracks.value].sort((a, b) => compareQueue(key(a), key(b), seed))
   })
 
   /** Morceau en tête de file = en lecture. */

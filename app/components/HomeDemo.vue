@@ -140,13 +140,13 @@ const eventLine = computed(() => {
     <!-- Lueur teintée par la pochette en lecture -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute left-1/2 top-[130px] h-[400px] w-[min(480px,100%)] -translate-x-1/2 -translate-y-1/2 transition-[background] duration-1000"
+      class="pointer-events-none absolute left-1/2 top-[130px] h-[400px] w-[min(480px,100%)] xl:top-[165px] xl:h-[500px] xl:w-[min(600px,100%)] -translate-x-1/2 -translate-y-1/2 transition-[background] duration-1000"
       :style="{ background: glow }"
     />
 
     <svg
       viewBox="0 0 400 330"
-      class="relative block w-full max-w-[330px]"
+      class="relative block w-full max-w-[330px] xl:max-w-[420px]"
       aria-hidden="true"
     >
       <g class="demo-spin">
@@ -221,11 +221,7 @@ const eventLine = computed(() => {
       />
     </svg>
 
-    <div class="relative -mt-7 flex w-full max-w-[380px] flex-col gap-2.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-lift">
-      <div class="flex items-center justify-between text-sm text-ink-3">
-        <span>{{ t('home.demo.label') }}</span>
-        <span>{{ t('home.demo.fictional') }}</span>
-      </div>
+    <div class="relative -mt-7 flex w-full max-w-[380px] flex-col xl:max-w-[460px] gap-2.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-lift">
       <div class="flex items-center gap-3">
         <UIcon
           name="i-lucide-audio-lines"
@@ -241,6 +237,7 @@ const eventLine = computed(() => {
       <div class="relative h-[3px] overflow-hidden rounded-full bg-line">
         <div
           class="absolute inset-0 origin-left rounded-full"
+          :class="tick > 0 && 'demo-progress'"
           :style="{ background: playing.color, transform: `scaleX(${tick / SONG})` }"
         />
       </div>
@@ -278,6 +275,16 @@ const eventLine = computed(() => {
 </template>
 
 <style scoped>
+/* La démo avance par pas de 200 ms : une transition linéaire de la même durée
+   rend l'avancée continue. Coupée au retour à zéro (nouveau morceau) pour ne
+   pas voir la barre repartir en arrière. */
+.demo-progress {
+  transition: transform 200ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-progress { transition: none; }
+}
+
 .demo-spin {
   transform-origin: 170px 170px;
   animation: demo-spin 4s linear infinite;

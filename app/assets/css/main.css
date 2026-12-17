@@ -40,6 +40,9 @@
      (--album-color) ; cuivre par défaut quand rien ne joue. Jamais pour du texte. */
   --color-album: var(--album-color, #b8703f);
 
+  /* Avertissement (membre privé du droit d'ajouter). Ocre, passe 4.5:1 en texte. */
+  --color-caution: #e2b25c;
+
   /* Échelle verte gardée pour Nuxt UI (états de succès). */
   --color-green-50: #EFFDF5;
   --color-green-100: #D9FBE8;
@@ -66,6 +69,7 @@ h1,
 h2 {
   overflow-wrap: break-word;
   min-width: 0;
+  text-wrap: balance;
 }
 
 ::selection {
@@ -74,9 +78,20 @@ h2 {
 }
 
 /* Focus : un anneau crème, visible quelle que soit la pochette. Instantané. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, iframe, [tabindex]):focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/* Champ dans un cadre (barre de recherche…) : l'anneau passe sur le cadre
+   (attribut data-focus-frame) au lieu de se dessiner dans le champ, à
+   l'intérieur de la bordure. */
+[data-focus-frame]:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+[data-focus-frame] :where(input, textarea, select):focus-visible {
+  outline: none;
 }
 
 /* États communs : appui et désactivé. */

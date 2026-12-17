@@ -37,12 +37,16 @@ function onFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (file) coverSrc.value = URL.createObjectURL(file)
 }
+
+const webgl = useWebglSupport()
 </script>
 
 <template>
   <div class="relative h-dvh w-full overflow-hidden bg-ground">
     <!-- Scène 3D plein écran -->
+    <!-- Seulement si WebGL est disponible (sinon la page entière tombait en 500). -->
     <TresCanvas
+      v-if="webgl"
       :clear-color="darkMutedHex"
       render-mode="always"
       :dpr="[1, 2]"

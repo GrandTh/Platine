@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { COLOR_PALETTE, userColor, shortId } from '~/composables/useUserColor'
+import { userColor, shortId } from '~/composables/useUserColor'
 
 /**
  * Membres d'une room (présence + nom), en temps réel via Supabase.
@@ -7,9 +7,9 @@ import { COLOR_PALETTE, userColor, shortId } from '~/composables/useUserColor'
  * - À l'arrivée : upsert de sa propre ligne ; un heartbeat rafraîchit
  *   `last_seen` (présence). On considère "présent" = vu il y a < 1 min.
  * - Le nom est personnalisable (rename) ; sinon on affiche un ID court.
- * - Couleur : assignée par ordre d'arrivée (created_at) → unique tant qu'il
- *   y a moins de membres que de couleurs dans la palette (pas de collision,
- *   contrairement à un simple hash de l'uid).
+ * - Couleur : fixe par personne, déduite de son uid (hash). Elle ne bouge
+ *   jamais (rechargement, départs, arrivées) ; deux personnes peuvent tomber
+ *   sur la même couleur, compromis accepté pour la stabilité.
  */
 
 const HEARTBEAT_MS = 30_000
@@ -54,26 +54,17 @@ export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
   let resync: ReturnType<typeof setInterval> | null = null
   let channel: ReturnType<typeof supabase.channel> | null = null
 
-  // Membres présents (vus récemment), nom résolu + couleur unique.
+  // Membres présents (vus récemment), nom résolu + couleur fixe (hash de l'uid).
   const members = computed<Member[]>(() => {
     const present = rows.value.filter(
       m => now.value - new Date(m.last_seen).getTime() < PRESENT_WINDOW_MS
     )
-    // Couleur par rang d'arrivée (created_at, départage par uid) → unique tant
-    // que le nb de membres ≤ taille de la palette. Au-delà, repli sur le hash.
-    const ranked = [...present].sort((a, b) =>
-      a.created_at.localeCompare(b.created_at) || a.uid.localeCompare(b.uid)
-    )
-    const colorByUid = new Map<string, string>()
-    ranked.forEach((m, i) => {
-      colorByUid.set(m.uid, i < COLOR_PALETTE.length ? COLOR_PALETTE[i]! : userColor(m.uid))
-    })
 
     return present
       .map(m => ({
         uid: m.uid,
         name: m.name?.trim() || shortId(m.uid),
-        color: colorByUid.get(m.uid)!,
+        color: userColor(m.uid),
         isSelf: m.uid === uid,
         muted: m.muted === true
       }))
@@ -85,12 +76,10 @@ export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
   // Mon propre droit d'ajout retiré par l'hôte (réactif via le realtime members).
   const iAmMuted = computed(() => members.value.find(m => m.isSelf)?.muted ?? false)
 
-  // Couleur d'un participant par son uid : SOURCE UNIQUE de couleur.
-  // Si le membre est présent → sa couleur (par rang, unique) ; sinon repli sur
-  // le hash de l'uid. Utilisée pour la pastille du membre ET pour la couleur de
-  // ses morceaux, afin qu'elles correspondent toujours.
+  // Couleur d'un participant par son uid : SOURCE UNIQUE de couleur, pour la
+  // pastille du membre ET la barre de ses morceaux (présent ou parti).
   function colorFor(targetUid: string): string {
-    return members.value.find(m => m.uid === targetUid)?.color ?? userColor(targetUid)
+    return userColor(targetUid)
   }
 
   async function fetchAll() {

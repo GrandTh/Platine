@@ -6,7 +6,7 @@
  */
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
-// seededRank partagé client/serveur → shared/utils/queue.ts (auto-importé).
+// Tri partagé client/serveur (compareQueue) → shared/utils/queue.ts (auto-importé).
 
 export default defineEventHandler(async (event): Promise<{ ok: true, next: string | null }> => {
   await requireAdmin(event)
@@ -32,13 +32,8 @@ export default defineEventHandler(async (event): Promise<{ ok: true, next: strin
   }
 
   const seed = room.shuffle_seed
-  const sorted = [...list].sort((a, b) => {
-    const va = votes.get(a.id) ?? 0
-    const vb = votes.get(b.id) ?? 0
-    if (vb !== va) return vb - va
-    if (seed && va === 0) return seededRank(a.id, seed) - seededRank(b.id, seed)
-    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-  })
+  const key = (t: { id: string, created_at: string }) => ({ id: t.id, votes: votes.get(t.id) ?? 0, createdAt: new Date(t.created_at).getTime() })
+  const sorted = [...list].sort((a, b) => compareQueue(key(a), key(b), seed))
 
   const current = room.current_track_id
   const next = sorted.find(t => t.id !== current)?.id ?? null

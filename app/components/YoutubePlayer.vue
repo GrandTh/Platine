@@ -42,9 +42,32 @@ const fullscreen = ref(false)
 // On affiche alors un overlay "Rejoindre l'écoute" ; le clic débloque tout.
 const needsGesture = ref(false)
 
+// Progression lisse : getCurrentTime() ne se met à jour que par paliers
+// (~250 ms), d'où une barre qui avançait par à-coups. Entre deux valeurs
+// fraîches, on extrapole avec l'horloge locale pendant la lecture.
+let isPlayingNow = false // état réel du lecteur (onStateChange)
+let lastRaw = -1 // dernière valeur brute lue
+let lastRawAt = 0 // performance.now() de ce relevé
+let shown = 0 // valeur affichée (émise)
+
 function tick() {
   if (player && ready.value) {
-    emit('progress', { current: player.getCurrentTime(), duration: player.getDuration() })
+    const now = performance.now()
+    const raw = player.getCurrentTime()
+    if (raw !== lastRaw) {
+      lastRaw = raw
+      lastRawAt = now
+    }
+    const duration = player.getDuration()
+    if (isPlayingNow) {
+      const est = Math.min(duration || Infinity, lastRaw + (now - lastRawAt) / 1000)
+      // Saut franc (seek, changement de morceau) → on suit ; sinon on n'autorise
+      // pas de petit recul quand une valeur fraîche arrive un poil en retard.
+      shown = Math.abs(est - shown) > 1 ? est : Math.max(shown, est)
+    } else {
+      shown = raw
+    }
+    emit('progress', { current: shown, duration })
   }
   raf = requestAnimationFrame(tick)
 }
@@ -106,6 +129,9 @@ onMounted(async () => {
       },
       onStateChange: (e: { data: number }) => {
         // Dès que ça joue pour de vrai, plus besoin de l'overlay.
+        isPlayingNow = e.data === YT.PlayerState.PLAYING
+        // Recalage sur la valeur brute à chaque changement d'état.
+        lastRaw = -1
         if (e.data === YT.PlayerState.PLAYING) {
           needsGesture.value = false
           emit('playstate', true)
@@ -149,6 +175,8 @@ watch(() => props.videoId, (id) => {
   if (player && ready.value && id) {
     switchedAt = Date.now() // fenêtre pour ignorer la pause transitoire du switch
     player.loadVideoById(id)
+    shown = 0
+    lastRaw = -1
     emit('progress', { current: 0, duration: 0 })
     // loadVideoById relance seul depuis l'état ENDED (fin naturelle), mais quand
     // on CHANGE de morceau en pleine lecture (skip) l'autoplay est souvent
@@ -202,6 +230,7 @@ onBeforeUnmount(() => {
          noir), largeur bornée au viewport pour le mobile. -->
     <div
       ref="clip"
+      data-focus-frame
       class="relative overflow-hidden bg-black shadow-2xl"
       :class="fullscreen
         ? 'flex items-center justify-center'
@@ -218,18 +247,20 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Overlay "Rejoindre l'écoute" : le navigateur bloque l'autoplay
-           avec son sans interaction. Le clic débloque le son + lance. -->
+           avec son sans interaction. Le clic débloque le son + lance.
+           Quasi opaque : à 70 % le bouton et les textes YouTube se lisaient
+           à travers et se mêlaient au libellé. Temporaire (disparaît au clic). -->
       <button
         v-if="needsGesture"
         type="button"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/70 text-ink transition hover:bg-black/60"
+        class="absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center gap-2 bg-ground/95 text-ink transition-colors hover:bg-ground/90"
         @click="resume"
       >
         <UIcon
           name="i-lucide-volume-2"
           class="size-7"
         />
-        <span class="text-sm font-semibold">Rejoindre l'écoute</span>
+        <span class="text-sm font-semibold">{{ $t('room.joinListen') }}</span>
       </button>
     </div>
 

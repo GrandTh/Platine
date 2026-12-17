@@ -19,3 +19,31 @@ export function seededRank(id: string, seed: string): number {
   }
   return h >>> 0
 }
+
+/** Ce dont le tri a besoin pour un morceau : id, nb de votes, date d'ajout (ms). */
+export interface QueueSortKey {
+  id: string
+  votes: number
+  createdAt: number
+}
+
+/**
+ * Ordre de la file, identique client et serveur : plus de votes d'abord. À
+ * égalité de votes :
+ *  - morceaux à 0 vote + shuffle actif (seed) → ordre pseudo-aléatoire partagé
+ *  - sinon → le plus ancien d'abord (FIFO).
+ * Les morceaux votés gardent donc toujours la priorité sur les 0-vote.
+ */
+export function compareQueue(a: QueueSortKey, b: QueueSortKey, seed?: string | null): number {
+  if (b.votes !== a.votes) return b.votes - a.votes
+  if (seed && a.votes === 0) return seededRank(a.id, seed) - seededRank(b.id, seed)
+  return a.createdAt - b.createdAt
+}
+
+/**
+ * Quorum du vote pour passer : 50 % de toute la room (hôte inclus dans le
+ * total), arrondi au supérieur, minimum 1. Ex. 3 membres → 2 votes.
+ */
+export function skipQuorum(memberCount: number): number {
+  return Math.max(1, Math.ceil(memberCount / 2))
+}
