@@ -1,24 +1,37 @@
 {
   "meta": {
-    "title": "Platine — Listen together",
+    "title": "Platine: listen together",
     "description": "Create a private room, add your tracks to a shared queue and listen together."
   },
   "home": {
-    "badge": "Private rooms · YouTube",
-    "tagline": "One room, one shared queue. Add your tracks, vote, and listen together in real time.",
+    "tagline": "One room, one shared queue. Add your tracks, vote for the next one.",
     "create": "Create a room",
     "join": "Join a room",
     "resumeTitle": "Back to your room",
     "resumeTrack": "track",
     "resumeTracks": "tracks",
-    "resumeOnline": "online"
+    "resumeOnline": "online",
+    "headline": "Listen together.",
+    "resumeOpen": "Still open",
+    "demo": {
+      "aria": "Demo: a room where the queue fills up, votes reorder the tracks and the most voted one plays next.",
+      "label": "Demo room",
+      "fictional": "Made-up tracks",
+      "nowPlaying": "Now playing",
+      "you": "You",
+      "added": "added “{title}”",
+      "addedYou": "added “{title}”",
+      "voted": "voted for “{title}”",
+      "votedYou": "voted for “{title}”",
+      "next": "“{title}” is up, the most voted."
+    }
   },
   "footer": {
     "privacy": "Privacy",
     "terms": "Terms",
     "back": "Home",
     "whatsNew": "What's new",
-    "support": "☕ Support"
+    "support": "Support the project"
   },
   "whatsNew": {
     "title": "What's new?",
@@ -28,7 +41,8 @@
     "gotIt": "Got it",
     "featureLabel": "New",
     "fixesLabel": "Improvements",
-    "fixesLine": "Bug fixes and performance improvements."
+    "fixesLine": "Bug fixes and performance improvements.",
+    "versionLabel": "Version {v}"
   },
   "createModal": {
     "title": "How are you listening?",
@@ -42,7 +56,8 @@
     "title": "Join a room",
     "subtitle": "Enter the code shared by the host.",
     "placeholder": "e.g. AB23CD",
-    "submit": "Join"
+    "submit": "Join",
+    "label": "Room code"
   },
   "room": {
     "home": "Home",

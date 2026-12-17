@@ -42,7 +42,7 @@ const props = withDefaults(defineProps<{
   /** En lecture : le disque tourne ; en pause : il ralentit jusqu'à l'arrêt */
   playing?: boolean
 }>(), {
-  accent: '#7c5cff',
+  accent: '#b8703f',
   speed: 0.4,
   playing: true
 })

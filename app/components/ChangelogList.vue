@@ -34,10 +34,10 @@ function fmtDate(d: string) {
       class="space-y-3"
     >
       <div class="flex items-baseline gap-3">
-        <h3 class="text-lg font-bold">
-          v{{ entry.version }}
+        <h3 class="text-lg font-semibold">
+          {{ t('whatsNew.versionLabel', { v: entry.version }) }}
         </h3>
-        <span class="text-xs text-white/40">{{ fmtDate(entry.date) }}</span>
+        <span class="text-sm text-ink-3">{{ fmtDate(entry.date) }}</span>
       </div>
       <ul class="space-y-2.5">
         <!-- Nouveautés détaillées -->
@@ -46,20 +46,20 @@ function fmtDate(d: string) {
           :key="i"
           class="flex items-start gap-2.5"
         >
-          <span class="mt-0.5 shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300 uppercase ring-1 ring-emerald-400/30">
+          <span class="shrink-0 text-sm font-semibold text-ink">
             {{ t('whatsNew.featureLabel') }}
           </span>
-          <span class="text-sm leading-relaxed text-white/75">{{ txt(f) }}</span>
+          <span class="text-sm leading-relaxed text-ink-2">{{ txt(f) }}</span>
         </li>
         <!-- Corrections regroupées (générique, sans détail) -->
         <li
           v-if="entry.fixes"
           class="flex items-start gap-2.5"
         >
-          <span class="mt-0.5 shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-sky-300 uppercase ring-1 ring-sky-400/30">
+          <span class="shrink-0 text-sm font-semibold text-ink">
             {{ t('whatsNew.fixesLabel') }}
           </span>
-          <span class="text-sm leading-relaxed text-white/75">{{ t('whatsNew.fixesLine') }}</span>
+          <span class="text-sm leading-relaxed text-ink-2">{{ t('whatsNew.fixesLine') }}</span>
         </li>
       </ul>
     </section>

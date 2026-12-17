@@ -40,7 +40,7 @@ function onFile(e: Event) {
 </script>
 
 <template>
-  <div class="relative h-dvh w-full overflow-hidden bg-[#050506]">
+  <div class="relative h-dvh w-full overflow-hidden bg-ground">
     <!-- Scène 3D plein écran -->
     <TresCanvas
       :clear-color="darkMutedHex"
@@ -84,42 +84,37 @@ function onFile(e: Event) {
       />
     </TresCanvas>
 
-    <!-- Overlay glassmorphism -->
+    <!-- Overlay -->
     <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-6 md:p-10">
       <!-- En-tête -->
       <div class="flex items-center gap-3">
-        <div
-          class="size-2.5 rounded-full"
-          :style="{ backgroundColor: vibrantHex, boxShadow: `0 0 12px ${vibrantHex}` }"
-        />
-        <span class="text-sm font-medium tracking-widest text-white/70 uppercase">
-          Now Playing
+        <span class="text-sm text-ink-2">
+          En lecture
         </span>
         <span
           v-if="loading"
-          class="text-xs text-white/40"
+          class="text-xs text-ink-3"
         >extraction…</span>
       </div>
 
       <!-- Carte "morceau en cours" -->
       <div class="pointer-events-auto w-full max-w-xl">
         <div
-          class="flex items-center gap-4 rounded-3xl border border-white/15 p-4 shadow-2xl backdrop-blur-2xl"
-          :style="{ backgroundColor: `${darkVibrantHex}26` }"
+          class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-2xl"
         >
           <img
             :src="coverSrc"
             alt="cover"
-            class="size-20 shrink-0 rounded-2xl object-cover shadow-lg ring-1 ring-white/20"
+            class="size-20 shrink-0 rounded-2xl object-cover shadow-lg ring-1 ring-line-strong"
           >
           <div class="min-w-0 flex-1">
             <input
               v-model="title"
-              class="w-full truncate bg-transparent text-xl font-bold text-white outline-none"
+              class="w-full truncate bg-transparent text-xl font-bold text-ink outline-none"
             >
             <input
               v-model="artist"
-              class="w-full truncate bg-transparent text-sm text-white/60 outline-none"
+              class="w-full truncate bg-transparent text-sm text-ink-2 outline-none"
             >
 
             <!-- Palette extraite -->
@@ -127,7 +122,7 @@ function onFile(e: Event) {
               <span
                 v-for="c in [vibrantHex, lightVibrantHex, darkVibrantHex]"
                 :key="c"
-                class="size-4 rounded-full ring-1 ring-white/30"
+                class="size-4 rounded-full ring-1 ring-line-strong"
                 :style="{ backgroundColor: c }"
               />
             </div>
@@ -137,7 +132,7 @@ function onFile(e: Event) {
         <!-- Changer de pochette -->
         <div class="mt-3 flex flex-col gap-2 sm:flex-row">
           <label
-            class="cursor-pointer rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-xl transition hover:bg-white/20"
+            class="cursor-pointer rounded-xl border border-line bg-surface-2 px-4 py-2 text-center text-sm font-medium text-ink transition hover:bg-surface-3"
           >
             Choisir une image
             <input
@@ -151,12 +146,11 @@ function onFile(e: Event) {
             <input
               v-model="urlInput"
               placeholder="…ou coller une URL de pochette"
-              class="flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white placeholder:text-white/40 outline-none backdrop-blur-xl"
+              class="flex-1 rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm text-ink placeholder:text-ink-3 outline-none"
               @keyup.enter="applyUrl"
             >
             <button
-              class="rounded-xl px-4 py-2 text-sm font-semibold text-black transition hover:opacity-90"
-              :style="{ backgroundColor: vibrantHex }"
+              class="rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-ground transition hover:opacity-90"
               @click="applyUrl"
             >
               OK

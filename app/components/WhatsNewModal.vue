@@ -16,21 +16,21 @@ const dontShow = ref(false)
 <template>
   <div
     v-if="open"
-    class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
+    class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4"
     @click.self="emit('close', dontShow)"
   >
-    <div class="flex max-h-[85dvh] w-full max-w-lg flex-col rounded-3xl border border-white/15 bg-white/10 text-white shadow-2xl backdrop-blur-2xl">
+    <div class="flex max-h-[85dvh] w-full max-w-lg flex-col rounded-2xl border border-line bg-surface-2 text-ink shadow-lift">
       <!-- En-tête -->
-      <div class="flex items-start justify-between gap-3 border-b border-white/10 p-5">
+      <div class="flex items-start justify-between gap-3 border-b border-line p-5">
         <div>
-          <h2 class="text-xl font-bold">
+          <h2 class="text-2xl font-medium tracking-tight">
             {{ t('whatsNew.title') }}
           </h2>
-          <p class="mt-0.5 text-sm text-white/55">
+          <p class="mt-1 text-sm text-ink-2">
             {{ t('whatsNew.subtitle') }}
           </p>
         </div>
-        <span class="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold">v{{ APP_VERSION }}</span>
+        <span class="shrink-0 text-sm tabular-nums text-ink-2">v{{ APP_VERSION }}</span>
       </div>
 
       <!-- Contenu défilable -->
@@ -39,17 +39,17 @@ const dontShow = ref(false)
       </div>
 
       <!-- Pied : ne plus afficher + fermer -->
-      <div class="flex items-center justify-between gap-3 border-t border-white/10 p-4">
-        <label class="flex cursor-pointer items-center gap-2 text-sm text-white/60 select-none">
+      <div class="flex items-center justify-between gap-3 border-t border-line p-4">
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
           <input
             v-model="dontShow"
             type="checkbox"
-            class="size-4 cursor-pointer accent-fuchsia-500"
+            class="size-4 cursor-pointer accent-ink"
           >
           {{ t('whatsNew.dontShow') }}
         </label>
         <button
-          class="cursor-pointer rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          class="min-h-11 cursor-pointer rounded-xl bg-ink px-5 text-sm font-medium text-ground transition hover:opacity-90"
           @click="emit('close', dontShow)"
         >
           {{ t('whatsNew.gotIt') }}

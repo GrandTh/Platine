@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
       <button
         v-if="needsGesture"
         type="button"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/70 text-white backdrop-blur-sm transition hover:bg-black/60"
+        class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/70 text-ink transition hover:bg-black/60"
         @click="resume"
       >
         <UIcon
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
       :href="watchUrl"
       target="_blank"
       rel="noopener"
-      class="mt-3 block text-white transition hover:opacity-90"
+      class="mt-3 block text-ink transition hover:opacity-90"
     >
       <!-- Titre affiché TEL QUEL et EN ENTIER, sur UNE seule ligne : ni tronqué,
            ni retour à la ligne, ni animation (conformité API YouTube III.C.1).
@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
       </span>
       <span
         v-if="artist"
-        class="block truncate text-xs text-white/55"
+        class="block truncate text-xs text-ink-3"
       >
         {{ artist }}
       </span>

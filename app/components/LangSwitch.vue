@@ -10,14 +10,15 @@ function toggle() {
 
 <template>
   <button
-    class="pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white/70 backdrop-blur-xl transition hover:bg-white/20"
-    :aria-label="`Switch to ${next}`"
+    class="pointer-events-auto flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-2 text-sm transition hover:text-ink"
+    :aria-label="next === 'en' ? 'Switch to English' : 'Passer en français'"
     @click="toggle"
   >
-    <UIcon
-      name="i-lucide-languages"
-      class="size-4"
-    />
-    {{ locale }}
+    <span :class="locale === 'fr' ? 'text-ink' : 'text-ink-3'">FR</span>
+    <span
+      class="text-ink-3"
+      aria-hidden="true"
+    >/</span>
+    <span :class="locale === 'en' ? 'text-ink' : 'text-ink-3'">EN</span>
   </button>
 </template>

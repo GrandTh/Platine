@@ -44,6 +44,19 @@ const { room: lastRoom } = useLastRoom()
 function resumeRoom() {
   if (lastRoom.value) navigateTo(`/room/${lastRoom.value.code}`)
 }
+// Résumé de la room à reprendre : « Encore ouverte, 12 titres, 4 en ligne, 38 min ».
+const resumeLine = computed(() => {
+  const r = lastRoom.value
+  if (!r) return ''
+  const parts = [
+    t('home.resumeOpen'),
+    `${r.trackCount} ${r.trackCount > 1 ? t('home.resumeTracks') : t('home.resumeTrack')}`,
+    `${r.memberCount} ${t('home.resumeOnline')}`
+  ]
+  const time = fmtQueueTime(r.totalDuration)
+  if (time) parts.push(time)
+  return parts.join(', ')
+})
 // Durée totale de la file en libellé court (« 38 min », « 1 h 05 »).
 function fmtQueueTime(s: number) {
   if (!s) return ''
@@ -72,231 +85,188 @@ function closeWhatsNew(dontShowAgain: boolean) {
 </script>
 
 <template>
-  <div class="relative grid min-h-dvh place-items-center overflow-hidden bg-[#070510] px-6 text-white">
-    <!-- Sélecteur de langue -->
-    <div class="absolute right-5 top-5 z-20 md:right-8 md:top-8">
-      <LangSwitch />
-    </div>
-
-    <!-- Fond : blobs animés (glassmorphism / liquid feel) -->
-    <div class="pointer-events-none absolute inset-0">
-      <div class="blob blob-a" />
-      <div class="blob blob-b" />
-      <div class="blob blob-c" />
-    </div>
-
-    <!-- Contenu -->
-    <main class="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
-      <h1 class="bg-gradient-to-br from-white via-fuchsia-200 to-cyan-200 bg-clip-text pl-[0.15em] font-[Gyanko] text-7xl tracking-[0.1em] text-transparent sm:text-8xl">
+  <div class="flex min-h-dvh flex-col bg-ground text-ink">
+    <!-- En-tête : logo + langue -->
+    <header class="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 pt-6 md:px-10 md:pt-8">
+      <NuxtLink
+        to="/"
+        class="flex items-center gap-2.5 text-lg font-semibold"
+      >
+        <PlatineMark class="size-[22px]" />
         Platine
-      </h1>
-      <p class="mt-5 max-w-md text-lg text-white/60">
-        {{ t('home.tagline') }}
-      </p>
+      </NuxtLink>
+      <LangSwitch />
+    </header>
 
-      <div class="mt-10 flex w-full flex-col gap-3 sm:w-auto">
-        <div class="flex flex-col gap-3 sm:flex-row">
+    <!-- Hero : promesse + actions à gauche, démo d'une room à droite -->
+    <main class="mx-auto grid w-full max-w-[1120px] flex-1 grid-cols-1 items-center gap-12 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-6">
+      <div class="flex min-w-0 flex-col gap-7">
+        <h1 class="min-w-0 text-[clamp(3.5rem,9vw,7rem)] font-medium leading-[0.92] tracking-[-0.045em] wrap-break-word">
+          {{ t('home.headline') }}
+        </h1>
+        <p class="max-w-[440px] text-lg leading-relaxed text-ink-2 md:text-[19px]">
+          {{ t('home.tagline') }}
+        </p>
+
+        <div class="flex flex-wrap gap-3">
           <button
-            class="group cursor-pointer rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-fuchsia-500/30 transition hover:scale-[1.03] hover:shadow-fuchsia-500/50"
+            class="inline-flex h-[50px] cursor-pointer items-center gap-2.5 rounded-[10px] bg-ink px-[22px] font-medium text-ground transition-colors hover:opacity-90"
             @click="openCreate"
           >
             {{ t('home.create') }}
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="size-4"
+            />
           </button>
           <button
-            class="cursor-pointer rounded-2xl border border-white/15 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur-xl transition hover:bg-white/20"
+            class="inline-flex h-[50px] cursor-pointer items-center rounded-[10px] border border-line-strong px-[22px] font-medium text-ink transition-colors hover:border-ink-3"
             @click="showJoin = true"
           >
             {{ t('home.join') }}
           </button>
         </div>
 
-        <!-- Reprendre la dernière room, si elle est encore en vie. Largeur alignée
-             sur le bloc de boutons (stretch) → responsive à tous les breakpoints. -->
+        <!-- Reprendre la dernière room, si elle est encore en vie -->
         <button
           v-if="lastRoom"
-          class="group flex cursor-pointer flex-col gap-2.5 rounded-2xl border border-white/12 bg-white/[0.055] px-4 py-3.5 text-left backdrop-blur-xl transition hover:bg-white/10"
+          class="group flex w-full max-w-[440px] cursor-pointer items-center gap-4 rounded-[10px] border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface"
           @click="resumeRoom"
         >
-          <div class="flex items-center gap-2.5">
-            <span class="relative flex size-2.5 shrink-0">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/40" />
-              <span class="relative inline-flex size-2.5 rounded-full bg-emerald-400" />
-            </span>
-            <span class="truncate text-[15px] font-semibold">{{ t('home.resumeTitle') }}</span>
-            <span class="ml-auto shrink-0 font-mono text-sm font-semibold tracking-[0.18em] text-white/80">{{ lastRoom.code }}</span>
-            <UIcon
-              name="i-lucide-chevron-right"
-              class="size-4 shrink-0 text-white/40 transition group-hover:translate-x-0.5"
-            />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70">
-              <UIcon
-                name="i-lucide-music"
-                class="size-3.5 text-white/50"
-              />{{ lastRoom.trackCount }} {{ lastRoom.trackCount > 1 ? t('home.resumeTracks') : t('home.resumeTrack') }}
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70">
-              <UIcon
-                name="i-lucide-users"
-                class="size-3.5 text-white/50"
-              />{{ lastRoom.memberCount }} {{ t('home.resumeOnline') }}
-            </span>
-            <span
-              v-if="fmtQueueTime(lastRoom.totalDuration)"
-              class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/70"
-            >
-              <UIcon
-                name="i-lucide-clock"
-                class="size-3.5 text-white/50"
-              />{{ fmtQueueTime(lastRoom.totalDuration) }}
-            </span>
-          </div>
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-[15px] font-medium">{{ t('home.resumeTitle') }}</span>
+            <span class="truncate text-sm text-ink-3">{{ resumeLine }}</span>
+          </span>
+          <span class="shrink-0 font-mono text-sm">{{ lastRoom.code }}</span>
+          <UIcon
+            name="i-lucide-chevron-right"
+            class="size-4 shrink-0 text-ink-3"
+          />
         </button>
       </div>
+
+      <HomeDemo />
     </main>
 
-    <!-- Liens légaux + nouveautés + version, discrets en bas de page -->
-    <footer class="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-4 text-xs text-white/35">
-      <NuxtLink
-        to="/confidentialite"
-        class="transition hover:text-white/70"
-      >
-        {{ t('footer.privacy') }}
-      </NuxtLink>
-      <span class="text-white/20">·</span>
-      <NuxtLink
-        to="/conditions"
-        class="transition hover:text-white/70"
-      >
-        {{ t('footer.terms') }}
-      </NuxtLink>
-      <span class="text-white/20">·</span>
-      <NuxtLink
-        to="/nouveautes"
-        class="transition hover:text-white/70"
-      >
-        {{ t('footer.whatsNew') }}
-      </NuxtLink>
-      <span class="text-white/20">·</span>
-      <a
-        href="https://ko-fi.com/platine"
-        target="_blank"
-        rel="noopener"
-        class="transition hover:text-white/70"
-      >
-        {{ t('footer.support') }}
-      </a>
-      <span class="text-white/20">·</span>
-      <span class="text-white/30">v{{ APP_VERSION }}</span>
+    <!-- Pied de page : liens légaux, nouveautés, soutien, version -->
+    <footer class="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-t border-surface-2 px-6 pb-7 pt-5 text-sm md:px-10">
+      <nav class="flex flex-wrap gap-x-6 gap-y-2">
+        <NuxtLink
+          to="/confidentialite"
+          class="text-ink-2 transition-colors hover:text-ink"
+        >
+          {{ t('footer.privacy') }}
+        </NuxtLink>
+        <NuxtLink
+          to="/conditions"
+          class="text-ink-2 transition-colors hover:text-ink"
+        >
+          {{ t('footer.terms') }}
+        </NuxtLink>
+        <NuxtLink
+          to="/nouveautes"
+          class="text-ink-2 transition-colors hover:text-ink"
+        >
+          {{ t('footer.whatsNew') }}
+        </NuxtLink>
+        <a
+          href="https://ko-fi.com/platine"
+          target="_blank"
+          rel="noopener"
+          class="text-ink-2 transition-colors hover:text-ink"
+        >
+          {{ t('footer.support') }}
+        </a>
+      </nav>
+      <span class="text-sm tabular-nums text-ink-3">v{{ APP_VERSION }}</span>
     </footer>
 
-    <!-- ───────── Modal : Créer une room ───────── -->
+    <!-- ───────── Modale : Créer une room ───────── -->
     <div
       v-if="showCreate"
-      class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
+      class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4"
       @click.self="showCreate = false"
     >
-      <div class="w-full max-w-md rounded-3xl border border-white/15 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl">
-        <h2 class="text-xl font-bold">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-title"
+        class="w-full max-w-md rounded-2xl border border-line bg-surface-2 p-6 text-ink shadow-lift"
+      >
+        <h2
+          id="create-title"
+          class="min-w-0 text-2xl font-medium tracking-tight wrap-break-word"
+        >
           {{ t('createModal.title') }}
         </h2>
-        <p class="mt-1 text-sm text-white/55">
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-2">
           {{ t('createModal.subtitle') }}
         </p>
 
-        <div class="mt-5 grid grid-cols-2 gap-3">
-          <!-- Même pièce -->
+        <div class="mt-5 grid grid-cols-2 gap-2.5">
           <button
-            class="group flex cursor-pointer flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition hover:border-fuchsia-400/60 hover:bg-white/10"
+            class="flex cursor-pointer flex-col gap-2 rounded-[10px] border border-line-strong p-4 text-left transition-colors hover:border-ink-3 hover:bg-surface-3"
             @click="createRoom('speaker')"
           >
-            <span class="relative grid h-16 w-full place-items-center">
-              <UIcon
-                name="i-lucide-volume-2"
-                class="size-8 text-fuchsia-300"
-              />
-              <span class="absolute -bottom-1 flex gap-0.5">
-                <UIcon
-                  name="i-lucide-user"
-                  class="size-3.5 text-white/50"
-                />
-                <UIcon
-                  name="i-lucide-user"
-                  class="size-3.5 text-white/50"
-                />
-                <UIcon
-                  name="i-lucide-user"
-                  class="size-3.5 text-white/50"
-                />
-              </span>
-            </span>
-            <span>
-              <span class="block text-sm font-semibold">{{ t('createModal.speakerTitle') }}</span>
-              <span class="mt-0.5 block text-xs text-white/50">{{ t('createModal.speakerDesc') }}</span>
-            </span>
+            <UIcon
+              name="i-lucide-volume-2"
+              class="size-5"
+            />
+            <span class="text-[15px] font-medium">{{ t('createModal.speakerTitle') }}</span>
+            <span class="text-sm leading-snug text-ink-2">{{ t('createModal.speakerDesc') }}</span>
           </button>
-
-          <!-- Chacun son ordi -->
           <button
-            class="group flex cursor-pointer flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition hover:border-fuchsia-400/60 hover:bg-white/10"
+            class="flex cursor-pointer flex-col gap-2 rounded-[10px] border border-line-strong p-4 text-left transition-colors hover:border-ink-3 hover:bg-surface-3"
             @click="createRoom('each')"
           >
-            <span class="relative grid h-16 w-full place-items-center">
-              <span class="flex gap-1.5">
-                <UIcon
-                  name="i-lucide-laptop"
-                  class="size-6 text-cyan-300"
-                />
-                <UIcon
-                  name="i-lucide-laptop"
-                  class="size-6 text-cyan-300"
-                />
-              </span>
-              <span class="absolute -bottom-1 flex gap-2">
-                <UIcon
-                  name="i-lucide-volume-1"
-                  class="size-3.5 text-white/50"
-                />
-                <UIcon
-                  name="i-lucide-volume-1"
-                  class="size-3.5 text-white/50"
-                />
-              </span>
-            </span>
-            <span>
-              <span class="block text-sm font-semibold">{{ t('createModal.eachTitle') }}</span>
-              <span class="mt-0.5 block text-xs text-white/50">{{ t('createModal.eachDesc') }}</span>
-            </span>
+            <UIcon
+              name="i-lucide-laptop"
+              class="size-5"
+            />
+            <span class="text-[15px] font-medium">{{ t('createModal.eachTitle') }}</span>
+            <span class="text-sm leading-snug text-ink-2">{{ t('createModal.eachDesc') }}</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ───────── Modal : Rejoindre une room ───────── -->
+    <!-- ───────── Modale : Rejoindre une room ───────── -->
     <div
       v-if="showJoin"
-      class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
+      class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4"
       @click.self="showJoin = false"
     >
-      <div class="w-full max-w-md rounded-3xl border border-white/15 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl">
-        <h2 class="text-xl font-bold">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="join-title"
+        class="w-full max-w-md rounded-2xl border border-line bg-surface-2 p-6 text-ink shadow-lift"
+      >
+        <h2
+          id="join-title"
+          class="min-w-0 text-2xl font-medium tracking-tight wrap-break-word"
+        >
           {{ t('joinModal.title') }}
         </h2>
-        <p class="mt-1 text-sm text-white/55">
+        <p class="mt-1.5 text-sm text-ink-2">
           {{ t('joinModal.subtitle') }}
         </p>
 
-        <input
-          v-model="joinCode"
-          :placeholder="t('joinModal.placeholder')"
-          maxlength="6"
-          class="mt-5 w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-center text-2xl font-bold tracking-[0.3em] uppercase outline-none placeholder:tracking-normal placeholder:text-white/30 focus:border-fuchsia-400/60"
-          @keyup.enter="joinRoom"
-        >
+        <label class="mt-5 flex flex-col gap-2 text-sm text-ink-2">
+          {{ t('joinModal.label') }}
+          <input
+            v-model="joinCode"
+            :placeholder="t('joinModal.placeholder')"
+            maxlength="6"
+            autocapitalize="characters"
+            autocomplete="off"
+            class="h-14 w-full rounded-[10px] border border-line-strong bg-ground px-4 text-center font-mono text-2xl text-ink outline-none placeholder:font-sans placeholder:text-base placeholder:text-ink-3 focus:border-ink-2"
+            @keyup.enter="joinRoom"
+          >
+        </label>
 
         <button
-          class="mt-4 w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-6 py-3.5 font-semibold text-white transition enabled:hover:opacity-90 disabled:opacity-40"
+          class="mt-3 h-[50px] w-full cursor-pointer rounded-[10px] bg-ink font-medium text-ground transition-colors enabled:hover:opacity-90 disabled:opacity-45"
           :disabled="joinCode.trim().length < 4"
           @click="joinRoom"
         >
@@ -312,49 +282,3 @@ function closeWhatsNew(dontShowAgain: boolean) {
     />
   </div>
 </template>
-
-<style scoped>
-.blob {
-  position: absolute;
-  width: 42vw;
-  height: 42vw;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.55;
-  will-change: transform;
-}
-.blob-a {
-  top: -8%;
-  left: -6%;
-  background: #d946ef;
-  animation: float-a 16s ease-in-out infinite;
-}
-.blob-b {
-  right: -10%;
-  bottom: -12%;
-  background: #6366f1;
-  animation: float-b 20s ease-in-out infinite;
-}
-.blob-c {
-  top: 30%;
-  left: 40%;
-  background: #06b6d4;
-  opacity: 0.35;
-  animation: float-c 24s ease-in-out infinite;
-}
-@keyframes float-a {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(8vw, 10vh) scale(1.15); }
-}
-@keyframes float-b {
-  0%, 100% { transform: translate(0, 0) scale(1.1); }
-  50% { transform: translate(-10vw, -8vh) scale(0.9); }
-}
-@keyframes float-c {
-  0%, 100% { transform: translate(-50%, 0) scale(1); }
-  50% { transform: translate(-40%, -12vh) scale(1.2); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .blob { animation: none; }
-}
-</style>

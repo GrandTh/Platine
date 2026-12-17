@@ -603,22 +603,22 @@ async function copyLink() {
        pour cause de rate limit (trop de rooms créées d'affilée). -->
   <div
     v-if="ready && !exists"
-    class="grid h-dvh w-full place-items-center bg-[#070510] px-6 text-center text-white"
+    class="grid h-dvh w-full place-items-center bg-ground px-6 text-center text-ink"
   >
     <div>
       <UIcon
         :name="rateLimited ? 'i-lucide-timer' : 'i-lucide-disc-3'"
-        class="mx-auto size-12 text-white/30"
+        class="mx-auto size-12 text-ink-3"
       />
-      <h1 class="mt-4 text-2xl font-bold">
+      <h1 class="mt-4 min-w-0 wrap-break-word text-3xl font-medium tracking-tight">
         {{ rateLimited ? t('room.rateLimitTitle') : t('room.notFoundTitle') }}
       </h1>
-      <p class="mt-2 text-white/55">
+      <p class="mt-2 text-ink-3">
         {{ rateLimited ? t('room.rateLimitText') : t('room.notFoundText') }}
       </p>
       <button
         v-if="rateLimited"
-        class="mt-6 inline-block cursor-pointer rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-6 py-3 font-semibold"
+        class="mt-6 inline-block cursor-pointer rounded-2xl bg-ink text-ground px-6 py-3 font-semibold"
         @click="retryRoom"
       >
         {{ t('room.retry') }}
@@ -626,7 +626,7 @@ async function copyLink() {
       <NuxtLink
         v-else
         to="/"
-        class="mt-6 inline-block rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-6 py-3 font-semibold"
+        class="mt-6 inline-block rounded-2xl bg-ink text-ground px-6 py-3 font-semibold"
       >
         {{ t('room.backHome') }}
       </NuxtLink>
@@ -635,7 +635,8 @@ async function copyLink() {
 
   <div
     v-else
-    class="relative h-dvh w-full overflow-hidden bg-[#050506] text-white"
+    class="relative h-dvh w-full overflow-hidden bg-ground text-ink"
+    :style="{ '--album-color': vibrantHex }"
   >
     <!-- Scène 3D plein écran (coupée en mode TV pour économiser le GPU) -->
     <TresCanvas
@@ -682,17 +683,18 @@ async function copyLink() {
 
     <!-- ───────── Barre du haut ───────── -->
     <header class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-5 md:p-8 lg:items-center">
-      <!-- Wordmark "Platine" centré (même typo + dégradé que la home) -->
+      <!-- Wordmark "Platine" centré (même logo que la home) -->
       <p
-        class="pointer-events-auto absolute left-1/2 top-5 -translate-x-1/2 bg-gradient-to-br from-white via-fuchsia-200 to-cyan-200 bg-clip-text font-[Gyanko] text-2xl tracking-[0.05em] text-transparent md:top-8 md:text-3xl"
+        class="pointer-events-auto absolute left-1/2 top-6 flex -translate-x-1/2 items-center gap-2 text-lg font-semibold text-ink md:top-9"
       >
-        PLATINE
+        <PlatineMark class="size-5" />
+        Platine
       </p>
 
       <div class="pointer-events-auto flex items-center gap-3">
         <NuxtLink
           to="/"
-          class="grid size-10 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl transition hover:bg-white/20"
+          class="grid size-10 place-items-center rounded-full border border-line bg-surface-2 transition hover:bg-surface-3"
           :aria-label="t('room.home')"
         >
           <UIcon
@@ -703,35 +705,35 @@ async function copyLink() {
 
         <!-- Code room + mode : inline à gauche sur DESKTOP uniquement (lg+).
              Sur mobile/tablette portrait, le code passe dans la pile sous FR. -->
-        <div class="hidden items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-xl lg:flex">
+        <div class="hidden items-center gap-2 rounded-full border border-line bg-surface-2 px-4 py-2 lg:flex">
           <UIcon
             name="i-lucide-lock"
-            class="size-3.5 text-white/60"
+            class="size-3.5 text-ink-2"
           />
-          <span class="text-sm font-semibold tracking-[0.2em]">{{ roomId }}</span>
-          <span class="text-xs text-white/45">{{ t('room.private') }}</span>
+          <span class="font-mono text-sm font-medium">{{ roomId }}</span>
+          <span class="text-xs text-ink-3">{{ t('room.private') }}</span>
         </div>
 
         <!-- Mode d'écoute (desktop). Cliquable pour l'HÔTE → bascule le mode. -->
         <component
           :is="isHost ? 'button' : 'div'"
-          class="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-2 backdrop-blur-xl transition lg:flex"
-          :class="isHost ? (modeSwitching ? 'cursor-wait opacity-60' : 'cursor-pointer hover:bg-white/20') : ''"
+          class="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-2 transition lg:flex"
+          :class="isHost ? (modeSwitching ? 'cursor-wait opacity-60' : 'cursor-pointer hover:bg-surface-3') : ''"
           :disabled="modeSwitching"
           :title="isHost ? t('room.modeToggle') : undefined"
           @click="toggleMode"
         >
           <UIcon
             :name="mode === 'speaker' ? 'i-lucide-volume-2' : 'i-lucide-laptop'"
-            class="size-4 text-white/70"
+            class="size-4 text-ink-2"
           />
-          <span class="text-xs text-white/60">
+          <span class="text-xs text-ink-2">
             {{ mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach') }}
           </span>
           <UIcon
             v-if="isHost"
             :name="modeSwitching ? 'i-lucide-loader-circle' : 'i-lucide-repeat'"
-            class="size-3 text-white/40"
+            class="size-3 text-ink-3"
             :class="modeSwitching ? 'animate-spin' : ''"
           />
         </component>
@@ -742,8 +744,7 @@ async function copyLink() {
         <div class="flex items-center gap-2">
           <LangSwitch />
           <button
-            class="flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-black transition hover:opacity-90 lg:px-4"
-            :style="{ backgroundColor: vibrantHex }"
+            class="flex cursor-pointer items-center gap-2 rounded-full bg-ink px-3 py-2 text-sm font-semibold text-ground transition hover:opacity-90 lg:px-4"
             :aria-label="t('room.invite')"
             @click="copyLink"
           >
@@ -756,31 +757,31 @@ async function copyLink() {
         </div>
 
         <!-- Sous FR/EN (mobile + tablette portrait uniquement) : code room -->
-        <div class="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-xl lg:hidden">
+        <div class="flex items-center gap-2 rounded-full border border-line bg-surface-2 px-4 py-2 lg:hidden">
           <UIcon
             name="i-lucide-lock"
-            class="size-3.5 text-white/60"
+            class="size-3.5 text-ink-2"
           />
-          <span class="text-sm font-semibold tracking-[0.2em]">{{ roomId }}</span>
-          <span class="text-xs text-white/45">{{ t('room.private') }}</span>
+          <span class="font-mono text-sm font-medium">{{ roomId }}</span>
+          <span class="text-xs text-ink-3">{{ t('room.private') }}</span>
         </div>
 
         <!-- Bascule de mode (mobile) — HÔTE uniquement. -->
         <button
           v-if="isHost"
-          class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-xl transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60 lg:hidden"
+          class="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-4 py-2 transition hover:bg-surface-3 disabled:cursor-wait disabled:opacity-60 lg:hidden"
           :disabled="modeSwitching"
           :title="t('room.modeToggle')"
           @click="toggleMode"
         >
           <UIcon
             :name="mode === 'speaker' ? 'i-lucide-volume-2' : 'i-lucide-laptop'"
-            class="size-4 text-white/70"
+            class="size-4 text-ink-2"
           />
-          <span class="text-xs text-white/60">{{ mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach') }}</span>
+          <span class="text-xs text-ink-2">{{ mode === 'speaker' ? t('room.modeSpeaker') : t('room.modeEach') }}</span>
           <UIcon
             :name="modeSwitching ? 'i-lucide-loader-circle' : 'i-lucide-repeat'"
-            class="size-3 text-white/40"
+            class="size-3 text-ink-3"
             :class="modeSwitching ? 'animate-spin' : ''"
           />
         </button>
@@ -806,24 +807,24 @@ async function copyLink() {
     <Transition name="skip-toast">
       <div
         v-if="skipActive && nowPlaying"
-        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[320px] max-w-[90vw] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/80 p-4 shadow-2xl backdrop-blur-2xl md:top-24"
+        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[320px] max-w-[90vw] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 shadow-2xl md:top-24"
       >
         <div class="flex items-center gap-2">
           <span
             class="size-2.5 shrink-0 rounded-full"
             :style="{ backgroundColor: lastVoterColor }"
           />
-          <p class="min-w-0 flex-1 truncate text-sm font-medium text-white">
-            {{ t('room.skipToastTitle', { name: lastVoterName || '—' }) }}
+          <p class="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+            {{ t('room.skipToastTitle', { name: lastVoterName || '?' }) }}
           </p>
-          <span class="shrink-0 text-xs tabular-nums text-white/50">{{ skipCount }}/{{ quorum }}</span>
+          <span class="shrink-0 font-mono text-xs tabular-nums text-ink-2">{{ skipCount }}/{{ quorum }}</span>
         </div>
 
         <!-- Barre de progression du vote -->
-        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
           <div
-            class="h-full rounded-full bg-fuchsia-400 transition-[width] duration-300"
-            :style="{ width: `${Math.min(100, (skipCount / quorum) * 100)}%` }"
+            class="h-full w-full origin-left rounded-full bg-album transition-transform duration-300"
+            :style="{ transform: `scaleX(${Math.min(1, skipCount / quorum)})` }"
           />
         </div>
 
@@ -832,8 +833,8 @@ async function copyLink() {
           v-if="!isHost"
           class="mt-3 w-full cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold transition"
           :class="hasVotedSkip
-            ? 'bg-white/10 text-white/70 hover:bg-white/20'
-            : 'bg-fuchsia-500 text-white hover:bg-fuchsia-400'"
+            ? 'bg-surface-2 text-ink-2 hover:bg-surface-3'
+            : 'bg-ink text-ground hover:opacity-90'"
           @click="toggleSkipVote"
         >
           {{ hasVotedSkip ? t('room.skipVotedBtn') : t('room.skipVoteBtn') }}
@@ -852,7 +853,7 @@ async function copyLink() {
         <!-- Bouton de déblocage du son si l'autoplay est bloqué -->
         <button
           v-if="playerRef?.needsGesture"
-          class="mb-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xl transition hover:bg-white/25"
+          class="mb-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface-3 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-3"
           @click="playerRef?.resume()"
         >
           <UIcon
@@ -863,10 +864,10 @@ async function copyLink() {
         </button>
         <MarqueeText
           :text="nowPlaying.title"
-          class="font-semibold text-white"
+          class="font-semibold text-ink"
         />
-        <p class="truncate text-sm text-white/55">
-          {{ nowPlaying.artist || '—' }}
+        <p class="truncate text-sm text-ink-3">
+          {{ nowPlaying.artist }}
         </p>
       </div>
 
@@ -881,21 +882,21 @@ async function copyLink() {
           @click="onTrackClick"
         >
           <!-- Piste : fond gris translucide, remplissage blanc -->
-          <div class="relative h-1.5 w-full rounded-full bg-white/15 transition-all group-hover:h-2.5">
+          <div class="relative h-1.5 w-full origin-center rounded-full bg-surface-3 transition-transform group-hover:scale-y-150">
             <div
-              class="absolute inset-y-0 left-0 rounded-full bg-white"
+              class="absolute inset-y-0 left-0 rounded-full bg-album"
               :style="{ width: `${progress * 100}%` }"
             />
             <!-- Curseur (handle) à la tête de lecture -->
             <div
               v-if="isHost"
-              class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 shadow transition-opacity group-hover:opacity-100"
+              class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
               :style="{ left: `${progress * 100}%` }"
             />
           </div>
         </div>
         <!-- Temps : actuel à gauche, total à droite -->
-        <div class="mt-1.5 flex justify-between text-[11px] tabular-nums text-white/50">
+        <div class="mt-1.5 flex justify-between font-mono text-xs tabular-nums text-ink-3">
           <span>{{ fmt(current) }}</span>
           <span>{{ fmt(duration) }}</span>
         </div>
@@ -909,7 +910,7 @@ async function copyLink() {
           class="group relative"
         >
           <button
-            class="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20"
+            class="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3"
             :aria-label="t('room.volume')"
             @click="toggleMuteLocal"
           >
@@ -920,24 +921,24 @@ async function copyLink() {
           </button>
           <!-- Slider (apparaît au survol ; pb-2 fait le pont sans coupure) -->
           <div class="absolute bottom-full left-1/2 hidden -translate-x-1/2 pb-2 group-hover:block">
-            <div class="flex items-center gap-2 rounded-xl border border-white/15 bg-black/80 px-3 py-2 backdrop-blur-xl">
+            <div class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
               <input
                 v-model.number="volume"
                 type="range"
                 min="0"
                 max="100"
                 step="1"
-                class="h-1 w-28 cursor-pointer accent-white"
+                class="h-1 w-28 cursor-pointer accent-ink"
                 :aria-label="t('room.volume')"
               >
-              <span class="w-8 shrink-0 text-right text-xs tabular-nums text-white/60">{{ volume }}</span>
+              <span class="w-8 shrink-0 text-right text-xs tabular-nums text-ink-2">{{ volume }}</span>
             </div>
           </div>
         </div>
 
         <!-- Plein écran du clip (pour tout le monde) -->
         <button
-          class="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20"
+          class="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3"
           :aria-label="t('room.fullscreen')"
           @click="playerRef?.enterFullscreen()"
         >
@@ -951,7 +952,7 @@ async function copyLink() {
              Bouton simple + focusable au D-pad (anneau de focus visible) pour
              être atteignable à la télécommande d'une TV. -->
         <button
-          class="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          class="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           :aria-label="t('room.tvMode')"
           @click="tvMode = true"
         >
@@ -964,7 +965,7 @@ async function copyLink() {
         <!-- Pause/play + morceau suivant : hôte uniquement -->
         <template v-if="isHost">
           <button
-            class="grid size-12 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20"
+            class="grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3"
             :aria-label="playing ? t('room.pause') : t('room.play')"
             @click="togglePlaying"
           >
@@ -994,7 +995,7 @@ async function copyLink() {
               class="group/skl skip-choice-in absolute -left-14 -top-12 z-[3]"
             >
               <button
-                class="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20"
+                class="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3"
                 :aria-label="t('room.proposeSkip')"
                 @click="hostProposeSkip"
               >
@@ -1003,7 +1004,7 @@ async function copyLink() {
                   class="size-5"
                 />
               </button>
-              <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-black/90 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-xl transition group-hover/skl:opacity-100">
+              <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition group-hover/skl:opacity-100">
                 {{ t('room.proposeSkip') }}
               </span>
             </div>
@@ -1013,7 +1014,7 @@ async function copyLink() {
               class="group/skr skip-choice-in absolute -right-14 -top-12 z-[3]"
             >
               <button
-                class="grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20"
+                class="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3"
                 :aria-label="t('room.skipNow')"
                 @click="hostSkipNow"
               >
@@ -1022,15 +1023,15 @@ async function copyLink() {
                   class="size-5"
                 />
               </button>
-              <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-black/90 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-xl transition group-hover/skr:opacity-100">
+              <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition group-hover/skr:opacity-100">
                 {{ t('room.skipNow') }}
               </span>
             </div>
             <!-- Bouton skip principal : ouvre le menu, devient un X (fermer)
                  quand il est ouvert (évite le doublon avec le choix skip). -->
             <button
-              class="relative z-[3] grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 text-white backdrop-blur-xl transition"
-              :class="skipMenuOpen ? 'bg-white/25' : 'bg-white/10 hover:bg-white/20'"
+              class="relative z-[3] grid size-11 cursor-pointer place-items-center rounded-full border border-line text-ink transition"
+              :class="skipMenuOpen ? 'bg-surface-3' : 'bg-surface-2 hover:bg-surface-3'"
               :aria-label="skipMenuOpen ? t('room.closeSkipMenu') : t('room.next')"
               :aria-expanded="skipMenuOpen"
               @click="skipMenuOpen = !skipMenuOpen"
@@ -1051,8 +1052,8 @@ async function copyLink() {
           <button
             class="grid size-11 cursor-pointer place-items-center rounded-full border transition"
             :class="hasVotedSkip
-              ? 'border-fuchsia-400/60 bg-fuchsia-500/30 text-white'
-              : 'border-white/15 bg-white/10 text-white hover:bg-white/20'"
+              ? 'border-ink bg-surface-3 text-ink'
+              : 'border-line bg-surface-2 text-ink hover:bg-surface-3'"
             :aria-label="t('room.voteSkip')"
             @click="toggleSkipVote"
           >
@@ -1062,7 +1063,7 @@ async function copyLink() {
             />
           </button>
           <!-- Pophover -->
-          <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-black/80 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-xl transition group-hover:opacity-100">
+          <span class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition group-hover:opacity-100">
             {{ t('room.voteSkip') }}
           </span>
         </div>
@@ -1077,11 +1078,11 @@ async function copyLink() {
       @click="emotePickerOpen = false"
     />
     <!-- Barre des emotes récentes (bas gauche) + bouton « … » (tous les emojis) -->
-    <div class="pointer-events-auto absolute left-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 bg-black/40 p-1.5 backdrop-blur-xl md:bottom-28 md:left-8 md:top-auto md:translate-y-0 md:flex-row lg:bottom-8">
+    <div class="pointer-events-auto absolute left-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:bottom-28 md:left-8 md:top-auto md:translate-y-0 md:flex-row lg:bottom-8">
       <button
         v-for="e in recentEmotes"
         :key="e.code"
-        class="grid size-9 cursor-pointer place-items-center rounded-full transition hover:bg-white/15 active:scale-90"
+        class="grid size-9 cursor-pointer place-items-center rounded-full transition hover:bg-surface-3 active:scale-90"
         :aria-label="e.label"
         @click="react(e.code, e.char)"
       >
@@ -1095,7 +1096,7 @@ async function copyLink() {
 
       <!-- Bouton « … » : ouvre le sélecteur emoji-mart (tous les emojis) au-dessus -->
       <button
-        class="grid size-9 cursor-pointer place-items-center rounded-full text-white/60 transition hover:bg-white/15 hover:text-white active:scale-90"
+        class="grid size-9 cursor-pointer place-items-center rounded-full text-ink-2 transition hover:bg-surface-3 hover:text-ink active:scale-90"
         :aria-label="t('room.moreEmotes')"
         :aria-expanded="emotePickerOpen"
         @click="emotePickerOpen = !emotePickerOpen"
@@ -1141,10 +1142,10 @@ async function copyLink() {
         : ''"
       :style="sheetDrag !== null ? { transform: `translateY(${sheetDrag}px)`, transition: 'none' } : undefined"
     >
-      <div class="pointer-events-auto relative flex h-full w-full flex-col rounded-t-3xl border border-white/15 border-b-0 bg-black/40 p-4 backdrop-blur-2xl lg:h-[80dvh] lg:rounded-3xl lg:border-b lg:bg-black/30 lg:p-5">
+      <div class="pointer-events-auto relative flex h-full w-full flex-col rounded-t-3xl border border-line border-b-0 bg-surface p-4 lg:h-[80dvh] lg:rounded-3xl lg:border-b lg:p-5">
         <!-- Poignée de repli (desktop) : colle au bord gauche du panneau -->
         <button
-          class="absolute left-0 top-1/2 z-10 hidden h-16 w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white/70 backdrop-blur-xl transition hover:bg-black/80 hover:text-white lg:flex"
+          class="absolute left-0 top-1/2 z-10 hidden h-16 w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink lg:flex"
           :aria-label="t('panel.collapse')"
           :title="t('panel.collapse')"
           @click="togglePanel"
@@ -1160,14 +1161,14 @@ async function copyLink() {
           class="mb-3 flex shrink-0 cursor-grab touch-none justify-center lg:hidden"
           @pointerdown="onSheetDown"
         >
-          <span class="h-1.5 w-10 rounded-full bg-white/30" />
+          <span class="h-1.5 w-10 rounded-full bg-line-strong" />
         </div>
 
         <!-- Onglets (icônes) : playlist / recherche / membres -->
-        <div class="flex items-center gap-1 rounded-xl bg-white/5 p-1">
+        <div class="flex items-center gap-1 rounded-xl bg-surface p-1">
           <button
             class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'queue' ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'"
+            :class="panelTab === 'queue' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
             :title="t('panel.playlist')"
             :aria-label="t('panel.playlist')"
             @click="panelTab = 'queue'; openSheet()"
@@ -1176,11 +1177,11 @@ async function copyLink() {
               name="i-lucide-list-music"
               class="size-5"
             />
-            <span class="rounded-full bg-white/10 px-1.5 text-xs font-semibold">{{ tracks.length }}</span>
+            <span class="rounded-full bg-surface-2 px-1.5 text-xs font-semibold">{{ tracks.length }}</span>
           </button>
           <button
             class="flex flex-1 cursor-pointer items-center justify-center rounded-lg py-2 transition"
-            :class="panelTab === 'search' ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'"
+            :class="panelTab === 'search' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
             :title="t('panel.search')"
             :aria-label="t('panel.search')"
             @click="panelTab = 'search'; openSheet()"
@@ -1192,7 +1193,7 @@ async function copyLink() {
           </button>
           <button
             class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'members' ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'"
+            :class="panelTab === 'members' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
             :title="t('panel.members')"
             :aria-label="t('panel.members')"
             @click="panelTab = 'members'; openSheet()"
@@ -1201,11 +1202,11 @@ async function copyLink() {
               name="i-lucide-users"
               class="size-5"
             />
-            <span class="rounded-full bg-white/10 px-1.5 text-xs font-semibold">{{ members.length }}</span>
+            <span class="rounded-full bg-surface-2 px-1.5 text-xs font-semibold">{{ members.length }}</span>
           </button>
           <button
             class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition"
-            :class="panelTab === 'history' ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'"
+            :class="panelTab === 'history' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink'"
             :title="t('panel.history')"
             :aria-label="t('panel.history')"
             @click="panelTab = 'history'; openSheet()"
@@ -1222,12 +1223,12 @@ async function copyLink() {
           v-if="panelTab === 'history'"
           class="mt-4 flex-1 overflow-y-auto"
         >
-          <p class="mb-2 px-1 text-xs text-white/40">
+          <p class="mb-2 px-1 text-xs text-ink-3">
             {{ t('panel.historyHint') }}
           </p>
           <div
             v-if="!historyItems.length"
-            class="grid place-items-center py-10 text-center text-sm text-white/40"
+            class="grid place-items-center py-10 text-center text-sm text-ink-3"
           >
             {{ t('panel.historyEmpty') }}
           </div>
@@ -1238,7 +1239,7 @@ async function copyLink() {
             <li
               v-for="h in historyItems"
               :key="h.source + h.externalId"
-              class="flex items-center gap-3 rounded-xl bg-white/5 px-2.5 py-2"
+              class="flex items-center gap-3 rounded-xl bg-surface px-2.5 py-2"
             >
               <img
                 :src="h.cover"
@@ -1247,11 +1248,15 @@ async function copyLink() {
               >
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{{ h.title }}</span>
-                <span class="block truncate text-xs text-white/45">{{ h.artist }}<template v-if="fmtDuration(h.duration)"> · {{ fmtDuration(h.duration) }}</template></span>
+                <span class="block truncate text-xs text-ink-2">{{ h.artist }}</span>
               </span>
+              <span
+                v-if="fmtDuration(h.duration)"
+                class="shrink-0 font-mono text-xs tabular-nums text-ink-3"
+              >{{ fmtDuration(h.duration) }}</span>
               <button
                 v-if="!iAmMuted"
-                class="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+                class="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50"
                 :disabled="addingIds.has(h.externalId) || isQueued(h.source, h.externalId)"
                 @click="reAdd(h)"
               >
@@ -1274,7 +1279,7 @@ async function copyLink() {
           <!-- Hôte : retirer / rendre le droit d'ajouter à TOUS en un clic -->
           <button
             v-if="isHost && otherMembers.length"
-            class="mb-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-white/70 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+            class="mb-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-2 transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
             :disabled="moderatingAll"
             @click="moderateAll(!allOthersMuted)"
           >
@@ -1289,7 +1294,7 @@ async function copyLink() {
             <li
               v-for="m in members"
               :key="m.uid"
-              class="flex items-center gap-3 rounded-xl bg-white/5 p-2.5"
+              class="flex items-center gap-3 rounded-xl bg-surface p-2.5"
             >
               <span
                 class="size-3 shrink-0 rounded-full"
@@ -1300,7 +1305,7 @@ async function copyLink() {
                 <input
                   v-model="nameDraft"
                   maxlength="24"
-                  class="min-w-0 flex-1 rounded-md bg-white/10 px-2 py-1 text-sm outline-none"
+                  class="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1 text-sm outline-none"
                   @keyup.enter="confirmRename"
                   @blur="confirmRename"
                 >
@@ -1310,7 +1315,7 @@ async function copyLink() {
                   {{ m.name }}
                   <span
                     v-if="m.isSelf"
-                    class="text-xs text-white/40"
+                    class="text-xs text-ink-3"
                   >{{ t('panel.you') }}</span>
                   <!-- Membre privé du droit d'ajouter (visible par tous) -->
                   <UIcon
@@ -1322,7 +1327,7 @@ async function copyLink() {
                 </span>
                 <button
                   v-if="m.isSelf"
-                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/40 transition hover:bg-white/10 hover:text-white"
+                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-3 transition hover:bg-surface-2 hover:text-ink"
                   :aria-label="t('panel.renameAria')"
                   @click="startRename"
                 >
@@ -1334,8 +1339,8 @@ async function copyLink() {
                 <!-- Hôte : retirer / rendre le droit d'ajouter à ce membre -->
                 <button
                   v-else-if="isHost"
-                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition hover:bg-white/10 disabled:cursor-not-allowed"
-                  :class="m.muted ? 'text-amber-400 hover:text-amber-300' : 'text-white/40 hover:text-white'"
+                  class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition hover:bg-surface-2 disabled:cursor-not-allowed"
+                  :class="m.muted ? 'text-amber-400 hover:text-amber-300' : 'text-ink-3 hover:text-ink'"
                   :disabled="moderatingUids.has(m.uid)"
                   :aria-label="m.muted ? t('panel.unmuteAria') : t('panel.muteAria')"
                   :title="m.muted ? t('panel.unmuteAria') : t('panel.muteAria')"
@@ -1371,22 +1376,22 @@ async function copyLink() {
           <!-- Barre de recherche -->
           <div
             v-else
-            class="flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5"
+            class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5"
           >
             <UIcon
               :name="searching ? 'i-lucide-loader-circle' : 'i-lucide-search'"
-              class="size-4 text-white/40"
+              class="size-4 text-ink-3"
               :class="{ 'animate-spin': searching }"
             />
             <input
               v-model="search"
               :placeholder="t('panel.searchPlaceholder')"
-              class="w-full bg-transparent text-sm outline-none placeholder:text-white/40"
+              class="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
               @keyup.enter="submitSearch"
             >
             <button
               v-if="search"
-              class="text-white/40 transition hover:text-white"
+              class="text-ink-3 transition hover:text-ink"
               :aria-label="t('panel.clear')"
               @click="clear"
             >
@@ -1400,7 +1405,7 @@ async function copyLink() {
           <!-- Aperçu d'une playlist curée → lien retour vers les recommandations -->
           <button
             v-if="activePlaylistId"
-            class="mt-2 flex items-center gap-1 text-xs cursor-pointer text-white/50 transition hover:text-white"
+            class="mt-2 flex items-center gap-1 text-xs cursor-pointer text-ink-3 transition hover:text-ink"
             @click="clear"
           >
             <UIcon
@@ -1413,11 +1418,11 @@ async function copyLink() {
           <!-- Nom de la playlist recommandée prévisualisée -->
           <p
             v-if="activePlaylistLabel"
-            class="mt-1 flex items-center gap-2 text-sm font-semibold text-white"
+            class="mt-1 flex items-center gap-2 text-sm font-semibold text-ink"
           >
             <UIcon
               name="i-lucide-list-music"
-              class="size-4 shrink-0 text-white/60"
+              class="size-4 shrink-0 text-ink-2"
             />
             {{ activePlaylistLabel }}
           </p>
@@ -1425,7 +1430,7 @@ async function copyLink() {
           <!-- URL de playlist OU chip curée → bouton d'import (max 100, 0 vote) -->
           <button
             v-if="importablePlaylistId"
-            class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium text-white/90 transition hover:brightness-150 disabled:cursor-not-allowed disabled:opacity-60"
+            class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium text-ink transition hover:brightness-150 disabled:cursor-not-allowed disabled:opacity-60"
             :style="{ borderColor: vibrantHex + '40', backgroundColor: vibrantHex + '14' }"
             :disabled="importing"
             @click="importPlaylist"
@@ -1439,7 +1444,7 @@ async function copyLink() {
           </button>
           <p
             v-if="importMsg"
-            class="mt-2 text-center text-xs text-white/60"
+            class="mt-2 text-center text-xs text-ink-2"
           >
             {{ importMsg }}
           </p>
@@ -1454,7 +1459,7 @@ async function copyLink() {
               :key="r.videoId"
             >
               <button
-                class="group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 disabled:cursor-default disabled:opacity-60"
+                class="group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition hover:bg-surface-2 disabled:cursor-default disabled:opacity-60"
                 :disabled="addingIds.has(r.videoId)"
                 @click="pick(r)"
               >
@@ -1468,13 +1473,17 @@ async function copyLink() {
                     :text="r.title"
                     class="text-sm font-medium"
                   />
-                  <span class="block truncate text-xs text-white/50">{{ r.channel }}<template v-if="fmtDuration(r.duration ?? null)"> · {{ fmtDuration(r.duration ?? null) }}</template></span>
+                  <span class="block truncate text-xs text-ink-2">{{ r.channel }}</span>
                 </span>
+                <span
+                  v-if="fmtDuration(r.duration ?? null)"
+                  class="shrink-0 font-mono text-xs tabular-nums text-ink-3"
+                >{{ fmtDuration(r.duration ?? null) }}</span>
                 <!-- En cours d'ajout → spinner (anti double-clic) -->
                 <UIcon
                   v-if="addingIds.has(r.videoId)"
                   name="i-lucide-loader-circle"
-                  class="size-5 shrink-0 animate-spin text-white/60"
+                  class="size-5 shrink-0 animate-spin text-ink-2"
                 />
                 <!-- Déjà dans la file → on propose un vote, pas un doublon -->
                 <span
@@ -1483,16 +1492,16 @@ async function copyLink() {
                 >
                   <UIcon
                     name="i-lucide-arrow-big-up"
-                    class="size-5 cursor-pointer text-fuchsia-400"
+                    class="size-5 cursor-pointer text-ink"
                   />
-                  <span class="pointer-events-none absolute right-full top-1/2 z-10 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-black/90 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-xl transition group-hover/vote:opacity-100">
+                  <span class="pointer-events-none absolute right-full top-1/2 z-10 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition group-hover/vote:opacity-100">
                     {{ t('panel.voteHint') }}
                   </span>
                 </span>
                 <UIcon
                   v-else
                   name="i-lucide-plus"
-                  class="size-5 shrink-0 text-white/40"
+                  class="size-5 shrink-0 text-ink-3"
                 />
               </button>
             </li>
@@ -1505,9 +1514,9 @@ async function copyLink() {
           >
             <UIcon
               name="i-lucide-search"
-              class="size-8 text-white/25"
+              class="size-8 text-ink-3"
             />
-            <p class="text-sm text-white/45">
+            <p class="text-sm text-ink-3">
               {{ t('panel.searchEmpty') }}
             </p>
           </div>
@@ -1519,14 +1528,14 @@ async function copyLink() {
           >
             <!-- Playlists curées -->
             <section v-if="recommended.length">
-              <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-white/40">
+              <p class="mb-2 text-sm text-ink-3">
                 {{ t('panel.recoPlaylists') }}
               </p>
               <div class="flex flex-wrap gap-2">
                 <button
                   v-for="p in recommended"
                   :key="p.id"
-                  class="cursor-pointer rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                  class="cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-2 hover:text-ink"
                   @click="loadPlaylist(p.id)"
                 >
                   {{ p.label }}
@@ -1536,7 +1545,7 @@ async function copyLink() {
 
             <!-- Morceaux les plus ajoutés -->
             <section v-if="popular.length">
-              <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-white/40">
+              <p class="mb-2 text-sm text-ink-3">
                 {{ t('panel.recoPopular') }}
               </p>
               <ul class="space-y-1">
@@ -1545,7 +1554,7 @@ async function copyLink() {
                   :key="r.videoId"
                 >
                   <button
-                    class="group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 disabled:cursor-default disabled:opacity-60"
+                    class="group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition hover:bg-surface-2 disabled:cursor-default disabled:opacity-60"
                     :disabled="addingIds.has(r.videoId)"
                     @click="pick(r)"
                   >
@@ -1559,12 +1568,16 @@ async function copyLink() {
                         :text="r.title"
                         class="text-sm font-medium"
                       />
-                      <span class="block truncate text-xs text-white/50">{{ r.channel }}<template v-if="fmtDuration(r.duration ?? null)"> · {{ fmtDuration(r.duration ?? null) }}</template></span>
+                      <span class="block truncate text-xs text-ink-2">{{ r.channel }}</span>
                     </span>
+                    <span
+                      v-if="fmtDuration(r.duration ?? null)"
+                      class="shrink-0 font-mono text-xs tabular-nums text-ink-3"
+                    >{{ fmtDuration(r.duration ?? null) }}</span>
                     <UIcon
                       v-if="addingIds.has(r.videoId)"
                       name="i-lucide-loader-circle"
-                      class="size-5 shrink-0 animate-spin text-white/60"
+                      class="size-5 shrink-0 animate-spin text-ink-2"
                     />
                     <span
                       v-else-if="isQueued('youtube', r.videoId)"
@@ -1572,16 +1585,16 @@ async function copyLink() {
                     >
                       <UIcon
                         name="i-lucide-arrow-big-up"
-                        class="size-5 cursor-pointer text-fuchsia-400"
+                        class="size-5 cursor-pointer text-ink"
                       />
-                      <span class="pointer-events-none absolute right-full top-1/2 z-10 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-black/90 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-xl transition group-hover/vote:opacity-100">
+                      <span class="pointer-events-none absolute right-full top-1/2 z-10 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-surface-3 px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition group-hover/vote:opacity-100">
                         {{ t('panel.voteHint') }}
                       </span>
                     </span>
                     <UIcon
                       v-else
                       name="i-lucide-plus"
-                      class="size-5 shrink-0 text-white/40"
+                      class="size-5 shrink-0 text-ink-3"
                     />
                   </button>
                 </li>
@@ -1595,9 +1608,9 @@ async function copyLink() {
             >
               <UIcon
                 name="i-lucide-search"
-                class="size-8 text-white/25"
+                class="size-8 text-ink-3"
               />
-              <p class="text-sm text-white/45">
+              <p class="text-sm text-ink-3">
                 {{ t('panel.searchHint') }}
               </p>
             </div>
@@ -1609,15 +1622,15 @@ async function copyLink() {
           v-if="panelTab === 'queue'"
           class="mt-3 flex min-h-7 items-center justify-between gap-2"
         >
-          <span class="text-xs text-white/40">
+          <span class="text-xs text-ink-3">
             <template v-if="nowPlaying || upNext.length">
-              {{ sorted.length }} {{ sorted.length > 1 ? t('panel.tracksCountPlural') : t('panel.tracksCount') }}<template v-if="totalDurationLabel"> · {{ totalDurationLabel }}</template>
+              {{ sorted.length }} {{ sorted.length > 1 ? t('panel.tracksCountPlural') : t('panel.tracksCount') }}<template v-if="totalDurationLabel">, {{ totalDurationLabel }}</template>
             </template>
           </span>
           <button
             v-if="isHost"
             class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition"
-            :class="autoplay ? 'bg-fuchsia-500/20 text-fuchsia-200' : 'text-white/45 hover:bg-white/10 hover:text-white/80'"
+            :class="autoplay ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink'"
             :aria-pressed="autoplay"
             :title="t('panel.autoplayHint')"
             @click="setAutoplay(!autoplay)"
@@ -1637,9 +1650,9 @@ async function copyLink() {
         >
           <UIcon
             name="i-lucide-music"
-            class="size-8 text-white/25"
+            class="size-8 text-ink-3"
           />
-          <p class="text-sm text-white/45">
+          <p class="text-sm text-ink-3">
             {{ t('panel.emptyTitle') }}<br>
             {{ t('panel.emptySubtitle') }}
           </p>
@@ -1654,29 +1667,27 @@ async function copyLink() {
           <!-- Morceau en lecture -->
           <li
             v-if="nowPlaying"
-            class="now-playing group flex items-center gap-3 rounded-xl bg-white/5 p-2.5 ring-1 ring-white/15 transition"
-            :style="{ backgroundImage: `linear-gradient(to right, ${colorFor(nowPlaying.addedBy)}b3 0%, transparent 45%)` }"
+            class="now-playing group flex items-center gap-3 rounded-xl bg-surface-2 p-2.5 ring-1 ring-line-strong transition"
+            :style="{ boxShadow: `inset 3px 0 0 ${colorFor(nowPlaying.addedBy)}` }"
           >
             <UIcon
-              name="i-lucide-volume-2"
-              class="size-4 shrink-0 text-white/80"
+              name="i-lucide-audio-lines"
+              class="size-4 shrink-0 text-album"
             />
             <div class="min-w-0 flex-1">
               <MarqueeText
                 :text="nowPlaying.title"
                 class="text-sm font-medium"
               />
-              <p class="truncate text-xs text-white/50">
-                {{ nowPlaying.artist || '—' }}<template v-if="fmtDuration(nowPlaying.duration)">
-                  · {{ fmtDuration(nowPlaying.duration) }}
-                </template>
+              <p class="truncate text-xs text-ink-2">
+                {{ nowPlaying.artist }}
               </p>
             </div>
-            <span class="shrink-0 text-xs font-medium text-white/50">{{ t('panel.nowPlaying') }}</span>
+            <span class="shrink-0 text-xs text-ink-2">{{ t('panel.nowPlaying') }}</span>
             <!-- Retirer (auteur ou hôte) -->
             <button
               v-if="nowPlaying.addedBy === uid || isHost"
-              class="shrink-0 cursor-pointer text-white/30 transition hover:text-white/80"
+              class="shrink-0 cursor-pointer text-ink-3 transition hover:text-ink"
               :aria-label="t('panel.remove')"
               @click="removeTrack(nowPlaying.id)"
             >
@@ -1694,7 +1705,7 @@ async function copyLink() {
           >
             <button
               v-if="canShuffle"
-              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-white/45 transition hover:bg-white/10 hover:text-white/80"
+              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
               @click="reshuffle"
             >
               <UIcon
@@ -1704,7 +1715,7 @@ async function copyLink() {
               {{ t('panel.shuffle') }}
             </button>
             <button
-              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-white/45 transition hover:bg-white/10 hover:text-white/80"
+              class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
               @click="clearUpNext"
             >
               <UIcon
@@ -1719,28 +1730,30 @@ async function copyLink() {
           <li
             v-for="(track, i) in upNext"
             :key="track.id"
-            class="group flex items-center gap-3 rounded-xl bg-white/5 p-2.5 transition"
-            :style="{ backgroundImage: `linear-gradient(to right, ${colorFor(track.addedBy)}66 0%, transparent 25%)` }"
+            class="group flex items-center gap-3 rounded-xl bg-surface p-2.5 transition"
+            :style="{ boxShadow: `inset 3px 0 0 ${colorFor(track.addedBy)}` }"
           >
-            <span class="w-4 shrink-0 text-center text-sm text-white/40">{{ i + 1 }}</span>
+            <span class="w-4 shrink-0 text-center font-mono text-xs tabular-nums text-ink-3">{{ i + 1 }}</span>
             <div class="min-w-0 flex-1">
               <MarqueeText
                 :text="track.title"
                 class="text-sm font-medium"
               />
-              <p class="truncate text-xs text-white/50">
-                {{ track.artist || '—' }}<template v-if="fmtDuration(track.duration)">
-                  · {{ fmtDuration(track.duration) }}
-                </template>
+              <p class="truncate text-xs text-ink-2">
+                {{ track.artist }}
               </p>
             </div>
+            <span
+              v-if="fmtDuration(track.duration)"
+              class="shrink-0 font-mono text-xs tabular-nums text-ink-3"
+            >{{ fmtDuration(track.duration) }}</span>
 
             <!-- Vote -->
             <button
-              class="flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold transition"
+              class="flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition"
               :class="hasVoted(track)
-                ? 'bg-white/90 text-black'
-                : 'bg-white/10 text-white hover:bg-white/20'"
+                ? 'bg-ink text-ground'
+                : 'bg-surface-2 text-ink hover:bg-surface-3'"
               :aria-pressed="hasVoted(track)"
               @click="toggleVote(track.id)"
             >
@@ -1754,7 +1767,7 @@ async function copyLink() {
             <!-- Retirer (auteur ou hôte) -->
             <button
               v-if="track.addedBy === uid || isHost"
-              class="shrink-0 cursor-pointer text-white/30 transition hover:text-white/80"
+              class="shrink-0 cursor-pointer text-ink-3 transition hover:text-ink"
               :aria-label="t('panel.remove')"
               @click="removeTrack(track.id)"
             >
@@ -1766,7 +1779,7 @@ async function copyLink() {
           </li>
         </ul>
 
-        <p class="mt-4 text-center text-xs text-white/30">
+        <p class="mt-4 text-center text-xs text-ink-3">
           {{ isHost ? t('panel.isHost') : t('panel.isGuest') }}
         </p>
       </div>
@@ -1777,11 +1790,11 @@ async function copyLink() {
          fondu. Indicateurs cliquables → rouvrent le panneau sur l'onglet voulu. -->
     <div
       v-if="railVisible"
-      class="panel-rail-in fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-stretch gap-1 rounded-l-2xl border border-r-0 border-white/15 bg-black/50 p-1.5 backdrop-blur-xl lg:flex"
+      class="panel-rail-in fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-stretch gap-1 rounded-l-2xl border border-r-0 border-line bg-surface p-1.5 lg:flex"
     >
       <!-- Rouvrir (onglet courant) -->
       <button
-        class="grid size-9 cursor-pointer place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
+        class="grid size-9 cursor-pointer place-items-center rounded-xl text-ink-2 transition hover:bg-surface-2 hover:text-ink"
         :aria-label="t('panel.expand')"
         :title="t('panel.expand')"
         @click="togglePanel"
@@ -1791,10 +1804,10 @@ async function copyLink() {
           class="size-5"
         />
       </button>
-      <span class="mx-1 h-px bg-white/10" />
+      <span class="mx-1 h-px bg-surface-2" />
       <!-- File : nombre de morceaux -->
       <button
-        class="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+        class="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink"
         :aria-label="t('panel.playlist')"
         :title="t('panel.playlist')"
         @click="openPanelTab('queue')"
@@ -1807,7 +1820,7 @@ async function copyLink() {
       </button>
       <!-- Membres : nombre de personnes -->
       <button
-        class="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+        class="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink"
         :aria-label="t('panel.members')"
         :title="t('panel.members')"
         @click="openPanelTab('members')"
@@ -1820,7 +1833,7 @@ async function copyLink() {
       </button>
       <!-- Recherche -->
       <button
-        class="grid size-9 cursor-pointer place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
+        class="grid size-9 cursor-pointer place-items-center rounded-xl text-ink-2 transition hover:bg-surface-2 hover:text-ink"
         :aria-label="t('panel.search')"
         :title="t('panel.search')"
         @click="openPanelTab('search')"
@@ -1832,7 +1845,7 @@ async function copyLink() {
       </button>
       <!-- Historique -->
       <button
-        class="grid size-9 cursor-pointer place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
+        class="grid size-9 cursor-pointer place-items-center rounded-xl text-ink-2 transition hover:bg-surface-2 hover:text-ink"
         :aria-label="t('panel.history')"
         :title="t('panel.history')"
         @click="openPanelTab('history')"
@@ -1869,9 +1882,9 @@ async function copyLink() {
     <Transition name="announce">
       <div
         v-if="announcement"
-        class="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-8 backdrop-blur-md"
+        class="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-8"
       >
-        <p class="max-w-3xl text-center text-2xl font-bold leading-snug text-white md:text-4xl">
+        <p class="max-w-3xl text-center text-2xl font-bold leading-snug text-ink md:text-4xl">
           {{ announcement }}
         </p>
       </div>
@@ -1910,9 +1923,9 @@ async function copyLink() {
 .skip-scrim {
   background: radial-gradient(
     ellipse 50% 100% at 50% 100%,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.6) 55%,
-    rgba(0, 0, 0, 0) 78%
+    color-mix(in srgb, var(--color-ground) 85%, transparent) 0%,
+    color-mix(in srgb, var(--color-ground) 65%, transparent) 55%,
+    transparent 78%
   );
   animation: skip-scrim-in 200ms ease-out;
 }
@@ -1953,28 +1966,6 @@ async function copyLink() {
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-/* Morceau en cours : le dégradé "respire" doucement (va-et-vient + pulse)
-   pour marquer qu'il est vivant, sans distraire. */
-.now-playing {
-  background-size: 160% 100%;
-  animation: now-playing-breathe 3.2s ease-in-out infinite;
-}
-@keyframes now-playing-breathe {
-  0%, 100% {
-    background-position: 0% 0;
-    opacity: 0.92;
-  }
-  50% {
-    background-position: 18% 0;
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .now-playing {
-    animation: none;
   }
 }
 

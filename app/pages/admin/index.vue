@@ -188,9 +188,9 @@ function fmtCountdown(sec: number) {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-[#070510] text-white">
+  <div class="min-h-dvh bg-ground text-ink">
     <!-- En-tête -->
-    <header class="flex items-center justify-between border-b border-white/10 px-5 py-3">
+    <header class="flex items-center justify-between border-b border-line px-5 py-3">
       <div class="flex items-center gap-2">
         <h1 class="text-lg font-bold">
           Platine · Admin
@@ -201,7 +201,7 @@ function fmtCountdown(sec: number) {
         />
       </div>
       <button
-        class="cursor-pointer rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/70 transition hover:bg-white/10"
+        class="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-xs text-ink-2 transition hover:bg-surface-2"
         @click="logout"
       >
         Déconnexion
@@ -218,12 +218,12 @@ function fmtCountdown(sec: number) {
           { label: 'Votes', value: stats?.votes ?? 0 }
         ]"
         :key="s.label"
-        class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3"
+        class="rounded-2xl border border-line bg-surface px-4 py-3"
       >
         <div class="text-2xl font-bold tabular-nums">
           {{ s.value }}
         </div>
-        <div class="text-xs text-white/40">
+        <div class="text-xs text-ink-3">
           {{ s.label }}
         </div>
       </div>
@@ -232,17 +232,17 @@ function fmtCountdown(sec: number) {
     <div class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <!-- Colonne gauche : rooms + top morceaux -->
       <div class="space-y-4">
-        <section class="rounded-2xl border border-white/10 bg-white/5">
-          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
-            <span class="text-sm font-semibold text-white/70">Rooms</span>
+        <section class="rounded-2xl border border-line bg-surface">
+          <div class="flex items-center gap-2 border-b border-line px-4 py-2.5">
+            <span class="text-sm font-semibold text-ink-2">Rooms</span>
             <input
               v-model="query"
               placeholder="Filtrer par code…"
-              class="ml-auto w-32 rounded-lg bg-white/5 px-2.5 py-1 text-xs outline-none placeholder:text-white/30 focus:w-40 focus:bg-white/10"
+              class="ml-auto w-32 rounded-lg bg-surface px-2.5 py-1 text-xs outline-none placeholder:text-ink-3 focus:w-40 focus:bg-surface-2"
             >
             <select
               v-model="sortBy"
-              class="cursor-pointer rounded-lg bg-white/5 px-2 py-1 text-xs text-white/70 outline-none"
+              class="cursor-pointer rounded-lg bg-surface px-2 py-1 text-xs text-ink-2 outline-none"
             >
               <option value="recent">
                 Récent
@@ -257,13 +257,13 @@ function fmtCountdown(sec: number) {
           </div>
           <div
             v-if="loading && !rooms.length"
-            class="p-6 text-center text-sm text-white/40"
+            class="p-6 text-center text-sm text-ink-3"
           >
             Chargement…
           </div>
           <div
             v-else-if="!filteredRooms.length"
-            class="p-6 text-center text-sm text-white/40"
+            class="p-6 text-center text-sm text-ink-3"
           >
             {{ query ? 'Aucune room ne correspond.' : 'Aucune room active.' }}
           </div>
@@ -276,26 +276,32 @@ function fmtCountdown(sec: number) {
               :key="r.id"
             >
               <button
-                class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-white/5"
-                :class="selectedId === r.id ? 'bg-white/10' : ''"
+                class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-surface"
+                :class="selectedId === r.id ? 'bg-surface-2' : ''"
                 @click="openRoom(r.id)"
               >
                 <span class="min-w-0 flex-1">
                   <span class="flex items-center gap-2">
-                    <span class="font-mono text-sm font-bold tracking-wider">{{ r.id }}</span>
+                    <span class="font-mono text-sm font-semibold">{{ r.id }}</span>
                     <span
                       v-if="r.playing"
-                      class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
-                    >▶</span>
+                      class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300"
+                    >en lecture</span>
                   </span>
                   <span
                     v-if="r.nowPlaying"
-                    class="mt-0.5 block truncate text-xs text-white/40"
+                    class="mt-0.5 block truncate text-xs text-ink-3"
                   >{{ r.nowPlaying }}</span>
                 </span>
-                <span class="flex shrink-0 items-center gap-3 text-xs text-white/50">
-                  <span>{{ r.memberCount }} 👤</span>
-                  <span>{{ r.trackCount }} 🎵</span>
+                <span class="flex shrink-0 items-center gap-3 text-xs text-ink-3">
+                  <span class="inline-flex items-center gap-1">{{ r.memberCount }}<UIcon
+                    name="i-lucide-users"
+                    class="size-3.5"
+                  /></span>
+                  <span class="inline-flex items-center gap-1">{{ r.trackCount }}<UIcon
+                    name="i-lucide-music"
+                    class="size-3.5"
+                  /></span>
                   <span class="w-16 text-right">{{ fmtAgo(r.lastActive) }}</span>
                 </span>
               </button>
@@ -306,9 +312,9 @@ function fmtCountdown(sec: number) {
         <!-- Top morceaux (popular_tracks) -->
         <section
           v-if="topTracks.length"
-          class="rounded-2xl border border-white/10 bg-white/5"
+          class="rounded-2xl border border-line bg-surface"
         >
-          <div class="border-b border-white/10 px-4 py-2.5 text-sm font-semibold text-white/70">
+          <div class="border-b border-line px-4 py-2.5 text-sm font-semibold text-ink-2">
             Les plus ajoutés
           </div>
           <ul class="divide-y divide-white/5">
@@ -317,7 +323,7 @@ function fmtCountdown(sec: number) {
               :key="i"
               class="flex items-center gap-3 px-4 py-2 text-sm"
             >
-              <span class="w-4 shrink-0 text-center text-xs font-bold text-white/30">{{ i + 1 }}</span>
+              <span class="w-4 shrink-0 text-center text-xs font-bold text-ink-3">{{ i + 1 }}</span>
               <img
                 :src="tk.cover"
                 alt=""
@@ -325,9 +331,9 @@ function fmtCountdown(sec: number) {
               >
               <span class="min-w-0 flex-1">
                 <span class="block truncate">{{ tk.title }}</span>
-                <span class="block truncate text-xs text-white/40">{{ tk.artist }}</span>
+                <span class="block truncate text-xs text-ink-3">{{ tk.artist }}</span>
               </span>
-              <span class="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/60">
+              <span class="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-xs text-ink-2">
                 {{ tk.addCount }}×
               </span>
             </li>
@@ -335,9 +341,9 @@ function fmtCountdown(sec: number) {
         </section>
 
         <!-- Rate limit : IP actuellement bloquées + temps restant -->
-        <section class="rounded-2xl border border-white/10 bg-white/5">
-          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
-            <span class="text-sm font-semibold text-white/70">Rate limit</span>
+        <section class="rounded-2xl border border-line bg-surface">
+          <div class="flex items-center gap-2 border-b border-line px-4 py-2.5">
+            <span class="text-sm font-semibold text-ink-2">Rate limit</span>
             <span
               v-if="rateLimits.length"
               class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300"
@@ -345,7 +351,7 @@ function fmtCountdown(sec: number) {
           </div>
           <div
             v-if="!rateLimits.length"
-            class="p-6 text-center text-sm text-white/40"
+            class="p-6 text-center text-sm text-ink-3"
           >
             Aucune IP limitée.
           </div>
@@ -368,7 +374,7 @@ function fmtCountdown(sec: number) {
                 <span
                   v-for="(b, i) in rl.blocks"
                   :key="i"
-                  class="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-white/50"
+                  class="rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink-3"
                   :title="`${b.count} / ${b.limit} sur ${b.window}`"
                 >{{ b.action }} · {{ b.window }}</span>
               </div>
@@ -378,16 +384,16 @@ function fmtCountdown(sec: number) {
       </div>
 
       <!-- Détail room -->
-      <section class="rounded-2xl border border-white/10 bg-white/5">
+      <section class="rounded-2xl border border-line bg-surface">
         <div
           v-if="!selectedId"
-          class="grid h-full min-h-48 place-items-center p-6 text-sm text-white/40"
+          class="grid h-full min-h-48 place-items-center p-6 text-sm text-ink-3"
         >
           Sélectionne une room pour voir le détail.
         </div>
         <div
           v-else-if="detailLoading"
-          class="grid h-full min-h-48 place-items-center p-6 text-sm text-white/40"
+          class="grid h-full min-h-48 place-items-center p-6 text-sm text-ink-3"
         >
           Chargement…
         </div>
@@ -399,14 +405,14 @@ function fmtCountdown(sec: number) {
             <h2 class="font-mono text-lg font-bold tracking-wider">
               {{ detail.id }}
             </h2>
-            <span class="text-xs text-white/40">mode {{ detail.mode }}</span>
-            <span class="text-xs text-white/40">créée {{ fmtAgo(detail.createdAt) }}</span>
+            <span class="text-xs text-ink-3">mode {{ detail.mode }}</span>
+            <span class="text-xs text-ink-3">créée {{ fmtAgo(detail.createdAt) }}</span>
             <span
               v-if="detail.autoplay"
-              class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/60"
+              class="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] text-ink-2"
             >autoplay</span>
           </div>
-          <p class="mt-1 text-xs text-white/40">
+          <p class="mt-1 text-xs text-ink-3">
             Hôte : <span class="font-mono">{{ shortUid(detail.hostId) }}</span>
             · Créateur : <span class="font-mono">{{ detail.ownerId ? shortUid(detail.ownerId) : '—' }}</span>
           </p>
@@ -419,17 +425,17 @@ function fmtCountdown(sec: number) {
               rel="noopener"
               class="cursor-pointer rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 transition hover:bg-emerald-500/15"
             >
-              ↗ Rejoindre la room
+              Rejoindre la room
             </a>
             <button
-              class="cursor-pointer rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+              class="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-xs text-ink transition hover:bg-surface-2 disabled:opacity-50"
               :disabled="acting"
               @click="setRoomPlaying(!detail.playing)"
             >
-              {{ detail.playing ? '⏸ Pause' : '▶ Lecture' }}
+              {{ detail.playing ? 'Pause' : 'Lecture' }}
             </button>
             <button
-              class="cursor-pointer rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+              class="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-xs text-ink transition hover:bg-surface-2 disabled:opacity-50"
               :disabled="acting || !detail.tracks.length"
               @click="skipTrack"
             >
@@ -450,11 +456,11 @@ function fmtCountdown(sec: number) {
               v-model="announceMsg"
               maxlength="200"
               placeholder="Annonce god mode…"
-              class="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs outline-none placeholder:text-white/30 focus:border-fuchsia-400/60"
+              class="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs outline-none placeholder:text-ink-3 focus:border-ink-2"
               @keyup.enter="sendAnnounce"
             >
             <button
-              class="shrink-0 cursor-pointer rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+              class="shrink-0 cursor-pointer rounded-lg bg-ink text-ground px-3 py-1.5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-50"
               :disabled="acting || !announceMsg.trim()"
               @click="sendAnnounce"
             >
@@ -463,31 +469,31 @@ function fmtCountdown(sec: number) {
           </div>
 
           <!-- Membres -->
-          <h3 class="mt-4 mb-2 text-sm font-semibold text-white/70">
+          <h3 class="mt-4 mb-2 text-sm font-semibold text-ink-2">
             Membres ({{ detail.members.length }})
           </h3>
           <ul class="space-y-1">
             <li
               v-for="m in detail.members"
               :key="m.uid"
-              class="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-sm"
+              class="flex items-center gap-2 rounded-lg bg-surface px-3 py-1.5 text-sm"
             >
               <span
                 class="size-2 shrink-0 rounded-full"
-                :class="present(m.lastSeen) ? 'bg-emerald-400' : 'bg-white/20'"
+                :class="present(m.lastSeen) ? 'bg-emerald-400' : 'bg-surface-3'"
               />
               <span class="truncate">{{ m.name || shortUid(m.uid) }}</span>
-              <span class="font-mono text-[10px] text-white/30">{{ shortUid(m.uid) }}</span>
+              <span class="font-mono text-[10px] text-ink-3">{{ shortUid(m.uid) }}</span>
               <span
                 v-if="m.muted"
                 class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300"
               >muté</span>
-              <span class="ml-auto text-xs text-white/40">{{ fmtAgo(m.lastSeen) }}</span>
+              <span class="ml-auto text-xs text-ink-3">{{ fmtAgo(m.lastSeen) }}</span>
               <!-- Muter / démuter (sauf l'hôte) -->
               <button
                 v-if="m.uid !== detail.hostId"
                 class="shrink-0 cursor-pointer rounded p-1 transition disabled:opacity-50"
-                :class="m.muted ? 'text-amber-400 hover:bg-amber-500/15' : 'text-white/40 hover:bg-white/10 hover:text-white'"
+                :class="m.muted ? 'text-amber-400 hover:bg-amber-500/15' : 'text-ink-3 hover:bg-surface-2 hover:text-ink'"
                 :disabled="acting"
                 :title="m.muted ? 'Rendre le droit d\'ajouter' : 'Retirer le droit d\'ajouter'"
                 @click="moderateMember(m.uid, !m.muted)"
@@ -501,14 +507,14 @@ function fmtCountdown(sec: number) {
           </ul>
 
           <!-- File -->
-          <h3 class="mt-4 mb-2 text-sm font-semibold text-white/70">
+          <h3 class="mt-4 mb-2 text-sm font-semibold text-ink-2">
             File ({{ detail.tracks.length }})
           </h3>
           <ul class="space-y-1">
             <li
               v-for="tk in detail.tracks"
               :key="tk.id"
-              class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition hover:bg-white/5"
+              class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition hover:bg-surface"
               :class="tk.id === detail.currentTrackId ? 'bg-emerald-500/10' : ''"
             >
               <img
@@ -518,7 +524,7 @@ function fmtCountdown(sec: number) {
               >
               <span class="min-w-0 flex-1">
                 <span class="block truncate">{{ tk.title }}</span>
-                <span class="block truncate text-xs text-white/40">
+                <span class="block truncate text-xs text-ink-3">
                   {{ tk.artist }}<template v-if="fmtDuration(tk.duration)"> · {{ fmtDuration(tk.duration) }}</template>
                 </span>
               </span>
@@ -526,14 +532,14 @@ function fmtCountdown(sec: number) {
                 :href="`https://youtu.be/${tk.externalId}`"
                 target="_blank"
                 rel="noopener"
-                class="shrink-0 text-xs text-white/30 transition hover:text-white/70"
+                class="shrink-0 text-xs text-ink-3 transition hover:text-ink"
               >↗</a>
-              <span class="shrink-0 rounded-full bg-fuchsia-500/15 px-2 py-0.5 text-xs font-semibold text-fuchsia-300">
+              <span class="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-xs font-semibold text-ink-2">
                 {{ tk.votes }} ▲
               </span>
               <!-- Retirer le morceau -->
               <button
-                class="shrink-0 cursor-pointer rounded p-1 text-white/40 transition hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
+                class="shrink-0 cursor-pointer rounded p-1 text-ink-3 transition hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
                 :disabled="acting"
                 title="Retirer ce morceau"
                 @click="removeTrack(tk.id)"
@@ -548,7 +554,7 @@ function fmtCountdown(sec: number) {
         </div>
         <div
           v-else
-          class="grid h-full min-h-48 place-items-center p-6 text-sm text-white/40"
+          class="grid h-full min-h-48 place-items-center p-6 text-sm text-ink-3"
         >
           Room introuvable (peut-être expirée).
         </div>

@@ -17,12 +17,12 @@ export interface AlbumPalette {
 }
 
 const FALLBACK: AlbumPalette = {
-  vibrant: new Color('#7c5cff'),
-  darkVibrant: new Color('#2a1a66'),
-  lightVibrant: new Color('#c8b8ff'),
-  muted: new Color('#6b6b8a'),
-  darkMuted: new Color('#1a1a2e'),
-  lightMuted: new Color('#b0b0c8')
+  vibrant: new Color('#b8703f'),
+  darkVibrant: new Color('#3a2414'),
+  lightVibrant: new Color('#e0b48f'),
+  muted: new Color('#8a7a6a'),
+  darkMuted: new Color('#1c1814'),
+  lightMuted: new Color('#c8bfb4')
 }
 
 /**

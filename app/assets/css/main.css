@@ -1,10 +1,13 @@
+/* Hallmark · v2.0.0 · redesign: restyle · built: the project · genre: atmospheric · theme: brand (Platine sobre) · type: Inter Tight + JetBrains Mono (chiffres et codes) · accent: la couleur de la pochette en lecture (--album-color), jamais pour du texte · scope: site + app */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, la room garde sa mise en page 3D (restyle demandé) ; l'accueil gagne une room de démo qui montre le produit */
+/* Hallmark · waive 80 · la platine dessinée de la démo d'accueil · c'est le logo et l'objet du site, la démo montre la vraie room en fonctionnement */
+/* Hallmark · waive 81 · la lueur derrière le vinyle de démo · elle prend la couleur de la pochette en lecture, comme dans la room, ce n'est pas un aplat décoratif */
+/* Hallmark · dismissed 62 · les classes *-enter-from et *-leave-to sont des états de Transition Vue posés seulement pendant l'animation, le contenu est visible au repos */
+/* Hallmark · dropped les pastilles icônes (musique, personnes, horloge) de la carte de reprise et les icônes doublées des modes · remplacées par une ligne de texte et une icône par mode */
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* Police variable (axe wght) pour l'effet VariableProximity sur les titres */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap');
-
-/* Police d'affichage pour le wordmark "Platine" */
+/* Police d'affichage historique du wordmark (conservée pour l'OG image et l'admin). */
 @font-face {
   font-family: 'Gyanko';
   src: url('/fonts/gyanko-regular.otf') format('opentype');
@@ -12,9 +15,82 @@
   font-display: swap;
 }
 
-/* Classe pour les textes à graisse variable (titre du morceau) */
+@theme static {
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-lift: 0 24px 48px rgb(0 0 0 / 0.45);
+  --shadow-cover: 0 30px 80px rgb(0 0 0 / 0.6);
+
+  /* Surfaces : un seul anthracite, des paliers par la clarté. */
+  --color-ground: #0f0f0e;
+  --color-surface: #151514;
+  --color-surface-2: #1e1e1c;
+  --color-surface-3: #262523;
+  --color-line: #2a2a27;
+  --color-line-strong: #3a3935;
+
+  /* Encre : crème, puis deux gris qui passent 4.5:1 sur toutes les surfaces. */
+  --color-ink: #eceae4;
+  --color-ink-2: #b4b0a6;
+  --color-ink-3: #8f8b82;
+
+  /* La couleur de la pochette en lecture. Posée en style inline par la room
+     (--album-color) ; cuivre par défaut quand rien ne joue. Jamais pour du texte. */
+  --color-album: var(--album-color, #b8703f);
+
+  /* Échelle verte gardée pour Nuxt UI (états de succès). */
+  --color-green-50: #EFFDF5;
+  --color-green-100: #D9FBE8;
+  --color-green-200: #B3F5D1;
+  --color-green-300: #75EDAE;
+  --color-green-400: #00DC82;
+  --color-green-500: #00C16A;
+  --color-green-600: #00A155;
+  --color-green-700: #007F45;
+  --color-green-800: #016538;
+  --color-green-900: #0A5331;
+  --color-green-950: #052E16;
+}
+
+html,
+body {
+  overflow-x: clip;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2 {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-ground);
+}
+
+/* Focus : un anneau crème, visible quelle que soit la pochette. Instantané. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* États communs : appui et désactivé. */
+:where(button, a):active {
+  opacity: 0.82;
+}
+:where(button):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Texte à graisse variable (VariableProximity). */
 .font-variable {
-  font-family: 'Roboto Flex', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Marquee au survol (composant MarqueeText) : un titre tronqué défile
@@ -27,6 +103,9 @@
   overflow: visible;
   text-overflow: clip;
   animation: marquee-loop var(--marquee-dur, 0s) linear infinite;
+}
+.group:focus-within .marquee > span {
+  animation-play-state: paused;
 }
 /* Boucle : défile vers la fin DÈS le survol (aucune pause au départ) → courte
    pause à la fin → revient au début → recommence.
@@ -43,25 +122,17 @@
     transform: translateX(0);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .group:hover .marquee > span {
     animation: none;
   }
-}
-
-@theme static {
-  --font-sans: 'Public Sans', sans-serif;
-  --font-display: 'Gyanko', sans-serif;
-
-  --color-green-50: #EFFDF5;
-  --color-green-100: #D9FBE8;
-  --color-green-200: #B3F5D1;
-  --color-green-300: #75EDAE;
-  --color-green-400: #00DC82;
-  --color-green-500: #00C16A;
-  --color-green-600: #00A155;
-  --color-green-700: #007F45;
-  --color-green-800: #016538;
-  --color-green-900: #0A5331;
-  --color-green-950: #052E16;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

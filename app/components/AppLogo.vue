@@ -1,5 +1,6 @@
 <template>
   <svg
+    aria-hidden="true"
     width="1020"
     height="200"
     viewBox="0 0 1020 200"

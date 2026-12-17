@@ -1,24 +1,37 @@
 {
   "meta": {
-    "title": "Platine — Écoutez ensemble",
+    "title": "Platine : écoutez ensemble",
     "description": "Créez une room privée, ajoutez vos sons dans une file partagée et écoutez ensemble."
   },
   "home": {
-    "badge": "Rooms privées · YouTube",
-    "tagline": "Une room, une file partagée. Ajoutez vos sons, votez, et écoutez ensemble en temps réel.",
+    "tagline": "Une room, une file partagée. Ajoutez vos sons, votez pour le suivant.",
     "create": "Créer une room",
     "join": "Rejoindre une room",
     "resumeTitle": "Revenir dans votre room",
     "resumeTrack": "titre",
     "resumeTracks": "titres",
-    "resumeOnline": "en ligne"
+    "resumeOnline": "en ligne",
+    "headline": "Écoutez ensemble.",
+    "resumeOpen": "Encore ouverte",
+    "demo": {
+      "aria": "Démo : une room où la file se remplit, les votes réordonnent les titres et le plus voté passe en lecture.",
+      "label": "Room de démo",
+      "fictional": "Titres fictifs",
+      "nowPlaying": "En lecture",
+      "you": "Vous",
+      "added": "a ajouté « {title} »",
+      "addedYou": "avez ajouté « {title} »",
+      "voted": "a voté pour « {title} »",
+      "votedYou": "avez voté pour « {title} »",
+      "next": "Au tour de « {title} », le plus voté."
+    }
   },
   "footer": {
     "privacy": "Confidentialité",
     "terms": "Conditions",
     "back": "Accueil",
     "whatsNew": "Nouveautés",
-    "support": "☕ Soutenir"
+    "support": "Soutenir le projet"
   },
   "whatsNew": {
     "title": "Quoi de neuf ?",
@@ -28,7 +41,8 @@
     "gotIt": "Compris",
     "featureLabel": "Nouveau",
     "fixesLabel": "Améliorations",
-    "fixesLine": "Corrections de bugs et améliorations de performance."
+    "fixesLine": "Corrections de bugs et améliorations de performance.",
+    "versionLabel": "Version {v}"
   },
   "createModal": {
     "title": "Comment vous écoutez ?",
@@ -40,9 +54,10 @@
   },
   "joinModal": {
     "title": "Rejoindre une room",
-    "subtitle": "Entre le code que t'a partagé l'hôte.",
+    "subtitle": "Entrez le code que l’hôte vous a partagé.",
     "placeholder": "ex. AB23CD",
-    "submit": "Rejoindre"
+    "submit": "Rejoindre",
+    "label": "Code de la room"
   },
   "room": {
     "home": "Accueil",

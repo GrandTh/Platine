@@ -9,7 +9,7 @@ const canonical = computed(() => `https://platine.live${route.path === '/' ? '' 
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-    { name: 'theme-color', content: '#070510' }
+    { name: 'theme-color', content: '#0f0f0e' }
   ],
   link: [
     { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: 'any' },

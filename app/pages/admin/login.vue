@@ -115,12 +115,12 @@ async function verifyCode() {
 </script>
 
 <template>
-  <div class="grid min-h-dvh place-items-center bg-[#070510] p-4 text-white">
-    <div class="w-full max-w-sm rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur-xl">
+  <div class="grid min-h-dvh place-items-center bg-ground p-4 text-ink">
+    <div class="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-2xl">
       <h1 class="text-xl font-bold">
         Administration
       </h1>
-      <p class="mt-1 text-sm text-white/50">
+      <p class="mt-1 text-sm text-ink-3">
         Accès réservé. Authentification + 2FA requises.
       </p>
 
@@ -135,19 +135,19 @@ async function verifyCode() {
           type="email"
           autocomplete="username"
           placeholder="Email"
-          class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm outline-none placeholder:text-white/40 focus:border-fuchsia-400/60"
+          class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-ink-3 focus:border-ink-2"
         >
         <input
           v-model="password"
           type="password"
           autocomplete="current-password"
           placeholder="Mot de passe"
-          class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm outline-none placeholder:text-white/40 focus:border-fuchsia-400/60"
+          class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-ink-3 focus:border-ink-2"
         >
         <button
           type="submit"
           :disabled="loading"
-          class="w-full cursor-pointer rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
+          class="w-full cursor-pointer rounded-xl bg-ink text-ground px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
         >
           {{ loading ? 'Connexion…' : 'Se connecter' }}
         </button>
@@ -158,7 +158,7 @@ async function verifyCode() {
         v-else-if="step === 'enroll'"
         class="mt-6 space-y-3"
       >
-        <p class="text-sm text-white/70">
+        <p class="text-sm text-ink-2">
           Scanne ce QR code avec ton application d'authentification (Google
           Authenticator, 1Password…), puis saisis le code à 6 chiffres.
         </p>
@@ -169,7 +169,7 @@ async function verifyCode() {
             class="size-44"
           >
         </div>
-        <p class="break-all text-center text-xs text-white/40">
+        <p class="break-all text-center text-xs text-ink-3">
           Clé manuelle : {{ secret }}
         </p>
         <input
@@ -177,12 +177,12 @@ async function verifyCode() {
           inputmode="numeric"
           autocomplete="one-time-code"
           placeholder="Code à 6 chiffres"
-          class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-center text-lg tracking-widest outline-none placeholder:text-sm placeholder:tracking-normal placeholder:text-white/40 focus:border-fuchsia-400/60"
+          class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-center text-lg tracking-widest outline-none placeholder:text-sm placeholder:tracking-normal placeholder:text-ink-3 focus:border-ink-2"
           @keyup.enter="verifyCode"
         >
         <button
           :disabled="loading"
-          class="w-full cursor-pointer rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
+          class="w-full cursor-pointer rounded-xl bg-ink text-ground px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
           @click="verifyCode"
         >
           {{ loading ? 'Vérification…' : 'Activer la 2FA' }}
@@ -194,7 +194,7 @@ async function verifyCode() {
         v-else
         class="mt-6 space-y-3"
       >
-        <p class="text-sm text-white/70">
+        <p class="text-sm text-ink-2">
           Saisis le code à 6 chiffres de ton application d'authentification.
         </p>
         <input
@@ -202,12 +202,12 @@ async function verifyCode() {
           inputmode="numeric"
           autocomplete="one-time-code"
           placeholder="Code à 6 chiffres"
-          class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-center text-lg tracking-widest outline-none placeholder:text-sm placeholder:tracking-normal placeholder:text-white/40 focus:border-fuchsia-400/60"
+          class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-center text-lg tracking-widest outline-none placeholder:text-sm placeholder:tracking-normal placeholder:text-ink-3 focus:border-ink-2"
           @keyup.enter="verifyCode"
         >
         <button
           :disabled="loading"
-          class="w-full cursor-pointer rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
+          class="w-full cursor-pointer rounded-xl bg-ink text-ground px-5 py-2.5 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
           @click="verifyCode"
         >
           {{ loading ? 'Vérification…' : 'Valider' }}

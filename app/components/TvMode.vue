@@ -34,7 +34,7 @@ const { t } = useI18n()
 // Fond : base opaque (quasi-noir) + deux halos colorés issus de la palette,
 // comme la maquette. La base opaque masque entièrement la room derrière.
 const bgStyle = computed(() => ({
-  backgroundColor: '#050506',
+  backgroundColor: 'var(--color-ground)',
   backgroundImage:
     `radial-gradient(120% 120% at 28% 20%, ${props.accent}59 0%, transparent 55%),`
     + `radial-gradient(120% 120% at 78% 88%, ${props.bg} 0%, transparent 60%)`
@@ -65,12 +65,12 @@ function onTrackClick(e: MouseEvent) {
 
 <template>
   <div
-    class="fixed inset-0 z-50 overflow-hidden text-white"
+    class="fixed inset-0 z-50 overflow-hidden text-ink"
     :style="bgStyle"
   >
     <!-- Sortie du mode TV : focusable au D-pad (anneau de focus visible). -->
     <button
-      class="absolute right-5 top-5 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 backdrop-blur-xl transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      class="absolute right-5 top-5 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-ink transition hover:bg-surface-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       :aria-label="t('room.tvExit')"
       @click="emit('exit')"
     >
@@ -90,11 +90,11 @@ function onTrackClick(e: MouseEvent) {
             class="leading-tight"
             :style="{ opacity: itemOpacity(i) }"
           >
-            <p class="truncate text-sm font-semibold text-white sm:text-base">
+            <p class="truncate text-sm font-semibold text-ink sm:text-base">
               {{ tr.title }}
             </p>
-            <p class="truncate text-[11px] text-white/55 sm:text-xs">
-              {{ tr.artist || '—' }}
+            <p class="truncate text-xs text-ink-3 sm:text-sm">
+              {{ tr.artist }}
             </p>
           </li>
         </ul>
@@ -131,20 +131,20 @@ function onTrackClick(e: MouseEvent) {
 
         <div class="tv-text min-w-0 max-w-full text-center lg:max-w-md lg:text-left">
           <template v-if="title">
-            <p class="mb-2 text-xs font-medium tracking-[0.3em] text-white/45 uppercase">
+            <p class="mb-2 text-base text-ink-2">
               {{ t('panel.nowPlaying') }}
             </p>
-            <h2 class="line-clamp-2 text-2xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+            <h2 class="line-clamp-2 text-3xl font-medium leading-[0.95] tracking-[-0.04em] wrap-break-word sm:text-5xl lg:text-7xl">
               {{ title }}
             </h2>
-            <p class="mt-2 truncate text-base text-white/55 sm:text-lg">
-              {{ artist || '—' }}
+            <p class="mt-2 truncate text-lg text-ink-2 sm:text-2xl">
+              {{ artist }}
             </p>
           </template>
           <!-- Room sans morceau (ex. arrivée directe via ?tv) -->
           <h2
             v-else
-            class="text-xl font-semibold text-white/50 sm:text-2xl"
+            class="text-xl font-semibold text-ink-3 sm:text-2xl"
           >
             {{ t('room.tvIdle') }}
           </h2>
@@ -163,19 +163,19 @@ function onTrackClick(e: MouseEvent) {
         :class="isHost ? 'cursor-pointer' : ''"
         @click="onTrackClick"
       >
-        <div class="relative h-1.5 w-full rounded-full bg-white/15 transition-all group-hover:h-2.5">
+        <div class="relative h-1.5 w-full rounded-full bg-surface-3 transition-transform group-hover:scale-y-150">
           <div
-            class="absolute inset-y-0 left-0 rounded-full bg-white"
-            :style="{ width: `${progress * 100}%` }"
+            class="absolute inset-y-0 left-0 rounded-full"
+            :style="{ width: `${progress * 100}%`, backgroundColor: accent }"
           />
           <div
             v-if="isHost"
-            class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 shadow transition-opacity group-hover:opacity-100"
+            class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
             :style="{ left: `${progress * 100}%` }"
           />
         </div>
       </div>
-      <div class="mt-1.5 flex justify-between text-[11px] tabular-nums text-white/50">
+      <div class="mt-1.5 flex justify-between font-mono text-xs tabular-nums text-ink-3">
         <span>{{ fmt(current) }}</span>
         <span>{{ fmt(duration) }}</span>
       </div>
@@ -197,7 +197,7 @@ function onTrackClick(e: MouseEvent) {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-cover);
 }
 
 /* Le vinyle est décalé vers la droite pour dépasser derrière la pochette. */
@@ -216,12 +216,12 @@ function onTrackClick(e: MouseEvent) {
   border-radius: 9999px;
   /* Sillons (anneaux fins) au-dessus d'un label coloré central, sur corps noir. */
   background-image:
-    repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px),
-    radial-gradient(circle at center, var(--accent, #7c5cff) 0 13%, #0c0c0f 13.5% 100%);
-  background-color: #08080a;
+    repeating-radial-gradient(circle at center, color-mix(in srgb, var(--color-ink) 5%, transparent) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at center, var(--accent, var(--color-album)) 0 13%, var(--color-surface) 13.5% 100%);
+  background-color: var(--color-ground);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.05),
-    0 25px 70px rgba(0, 0, 0, 0.7);
+    inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 5%, transparent),
+    var(--shadow-cover);
 }
 
 /* Trou central. */
@@ -233,7 +233,7 @@ function onTrackClick(e: MouseEvent) {
   width: 2.5%;
   aspect-ratio: 1;
   border-radius: 9999px;
-  background: #050506;
+  background: var(--color-ground);
   transform: translate(-50%, -50%);
 }
 
@@ -305,7 +305,7 @@ function onTrackClick(e: MouseEvent) {
 /* Playlist : le dégradé d'opacité (par item) fait l'estompage vers le bas ;
    ce masque ne sert qu'à couper proprement un éventuel débordement en bas. */
 .playlist-fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--color-ground) 0, var(--color-ground) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--color-ground) 0, var(--color-ground) 90%, transparent 100%);
 }
 </style>
