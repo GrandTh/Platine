@@ -1172,8 +1172,13 @@ async function copyLink() {
     <!-- Barre des emotes récentes + bouton « … » (tous les emojis).
          Mobile : horizontale, juste sous le titre du lecteur (top = haut du
          lecteur 5rem + hauteur 16:9 de sa largeur + bloc titre/artiste) → ne
-         recouvre plus le titre. md+ : en bas à gauche. -->
-    <div class="pointer-events-auto absolute left-3 top-[calc(5rem_+_min(400px,_100vw_-_1.5rem)_*_0.5625_+_3.75rem)] z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:top-auto md:bottom-[17rem] md:left-8 lg:bottom-[7.5rem] xl:bottom-5">
+         recouvre plus le titre. Sans morceau il n'y a pas de lecteur : la
+         barre descend juste au-dessus du panneau du bas (sinon elle tombait
+         au milieu du disque). md+ : en bas à gauche. -->
+    <div
+      class="pointer-events-auto absolute left-3 z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:top-auto md:bottom-[17rem] md:left-8 lg:bottom-[7.5rem] xl:bottom-5"
+      :class="nowPlaying ? 'top-[calc(5rem_+_min(400px,_100vw_-_1.5rem)_*_0.5625_+_3.75rem)]' : 'bottom-28'"
+    >
       <button
         v-for="e in recentEmotes"
         :key="e.code"
@@ -1209,7 +1214,8 @@ async function copyLink() {
          viewport → ne déborde jamais (mobile comme desktop). -->
     <EmojiPicker
       v-if="emotePickerOpen"
-      class="fixed bottom-24 left-2 z-[60] h-[min(70vh,28rem)] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-xl md:left-8 md:bottom-[21rem] lg:bottom-[11.5rem] xl:bottom-24"
+      class="fixed left-2 z-[60] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-xl md:left-8 md:bottom-[21rem] md:h-[min(70vh,28rem)] lg:bottom-[11.5rem] xl:bottom-24"
+      :class="nowPlaying ? 'bottom-24 h-[min(70vh,28rem)]' : 'bottom-[10.5rem] h-[min(55vh,28rem)]'"
       @select="onPickerSelect"
     />
 

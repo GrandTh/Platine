@@ -30,4 +30,23 @@ test.describe('Mobile', () => {
     expect(await page.evaluate(noHorizontalScroll)).toBe(true)
     await context.close()
   })
+
+  test('room vide : la barre d’emojis reste en bas, pas sur le disque', async ({ browser }) => {
+    // Taille d'un iPhone 14 dans Safari (barres du navigateur déduites).
+    const { page, context } = await newUser(browser, { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true })
+    await createRoom(page)
+    const bar = page.getByRole('button', { name: 'Plus d\'emojis' }).locator('..')
+
+    // Sans morceau, pas de lecteur en haut : la barre descend sous le disque
+    // (dernier quart de l'écran, au-dessus du panneau du bas).
+    const empty = (await bar.boundingBox())!
+    expect(empty.y).toBeGreaterThan(664 * 0.7)
+    expect(empty.y + empty.height).toBeLessThan(664 - 100)
+
+    // Avec un morceau, elle remonte sous le lecteur vidéo.
+    await addTrack(page, 'Sable chaud')
+    await expect(nowPlayingRow(page)).toContainText('Sable chaud')
+    await expect.poll(async () => (await bar.boundingBox())!.y).toBeLessThan(664 * 0.6)
+    await context.close()
+  })
 })
