@@ -153,3 +153,74 @@ h2 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Entrée de l'accueil (html.intro, posée par un script dans index.vue) ──
+   1. Le bras du tourne-disque pivote et se pose sur le disque (de 0,2 à
+      ≈ 0,95 s ; -18° au départ, au-delà il sortirait du cadre du SVG).
+   2. Le disque démarre en accélérant jusqu'à sa vitesse normale (1 tour en
+      4 s) : courbe quadratique, dont la vitesse finale vaut le double de la
+      moyenne → 72° en 1,6 s puis la rotation continue sans à-coup.
+   3. Au contact de l'aiguille, les lettres de « Platine » montent comme les
+      barres d'un égaliseur, en décalé ; la promesse et les boutons suivent.
+   Sous lg le tourne-disque est sous la ligne de flottaison : les lettres
+   partent tout de suite (--intro-base). Transform et opacity uniquement. */
+html.intro {
+  --intro-base: 0.15s;
+}
+@media (min-width: 64rem) {
+  html.intro {
+    --intro-base: 0.95s; /* l'aiguille touche le disque */
+  }
+}
+html.intro .intro-arm {
+  transform-origin: 352px 40px;
+  animation: intro-arm 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both;
+}
+html.intro .intro-disc {
+  animation:
+    intro-spinup 1.6s cubic-bezier(0.333, 0, 0.667, 0.333) 0.95s both,
+    intro-spin 4s linear 2.55s infinite;
+}
+html.intro .intro-letter {
+  transform-origin: 50% 100%;
+  animation: intro-eq 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--intro-base) + var(--i) * 70ms);
+}
+html.intro .intro-rise {
+  animation: intro-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--intro-d, 0s);
+}
+@keyframes intro-arm {
+  from { transform: rotate(-18deg); }
+  78% { transform: rotate(1deg); }
+  to { transform: rotate(0); }
+}
+@keyframes intro-spinup {
+  from { transform: rotate(0); }
+  to { transform: rotate(72deg); }
+}
+@keyframes intro-spin {
+  from { transform: rotate(72deg); }
+  to { transform: rotate(432deg); }
+}
+@keyframes intro-eq {
+  0% { transform: scaleY(0); }
+  45% { transform: scaleY(1.18); }
+  65% { transform: scaleY(0.86); }
+  82% { transform: scaleY(1.05); }
+  100% { transform: scaleY(1); }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.intro .intro-arm,
+  html.intro .intro-disc,
+  html.intro .intro-letter,
+  html.intro .intro-rise {
+    animation: none;
+  }
+}

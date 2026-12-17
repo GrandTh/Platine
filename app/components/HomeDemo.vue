@@ -133,7 +133,8 @@ const eventLine = computed(() => {
 
 <template>
   <div
-    class="relative flex min-w-0 flex-col items-center"
+    class="intro-rise relative flex min-w-0 flex-col items-center"
+    style="--intro-d: 0s"
     :aria-label="t('home.demo.aria')"
     role="img"
   >
@@ -146,10 +147,11 @@ const eventLine = computed(() => {
 
     <svg
       viewBox="0 0 400 330"
-      class="relative block w-full max-w-[330px] xl:max-w-[420px]"
+      class="relative block w-full max-w-[330px] overflow-visible xl:max-w-[420px]"
       aria-hidden="true"
     >
-      <g class="demo-spin">
+      <!-- intro-disc : démarrage progressif à l'arrivée sur le site (main.css) -->
+      <g class="demo-spin intro-disc">
         <circle
           cx="170"
           cy="170"
@@ -189,36 +191,40 @@ const eventLine = computed(() => {
           fill="var(--color-ground)"
         />
       </g>
-      <circle
-        cx="352"
-        cy="40"
-        r="16"
-        fill="none"
-        stroke="var(--color-ink-3)"
-        stroke-width="1.5"
-      />
-      <circle
-        cx="352"
-        cy="40"
-        r="5"
-        fill="var(--color-ink)"
-      />
-      <path
-        d="M352 40 L360 200 L298 280"
-        fill="none"
-        stroke="var(--color-ink)"
-        stroke-width="2.2"
-        stroke-linecap="round"
-      />
-      <rect
-        x="286"
-        y="272"
-        width="18"
-        height="30"
-        rx="3"
-        transform="rotate(35 295 287)"
-        fill="var(--color-ink)"
-      />
+      <!-- Bras de lecture : pivote autour de son axe (352, 40) pour se poser
+           sur le disque à l'arrivée sur le site (intro-arm, main.css). -->
+      <g class="intro-arm">
+        <circle
+          cx="352"
+          cy="40"
+          r="16"
+          fill="none"
+          stroke="var(--color-ink-3)"
+          stroke-width="1.5"
+        />
+        <circle
+          cx="352"
+          cy="40"
+          r="5"
+          fill="var(--color-ink)"
+        />
+        <path
+          d="M352 40 L360 200 L298 280"
+          fill="none"
+          stroke="var(--color-ink)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+        <rect
+          x="286"
+          y="272"
+          width="18"
+          height="30"
+          rx="3"
+          transform="rotate(35 295 287)"
+          fill="var(--color-ink)"
+        />
+      </g>
     </svg>
 
     <div class="relative -mt-7 flex w-full max-w-[380px] flex-col xl:max-w-[460px] gap-2.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-lift">

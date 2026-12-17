@@ -3,6 +3,26 @@ import { APP_VERSION } from '~/utils/changelog'
 
 const { t } = useI18n()
 
+// ── Entrée du site ──
+// À la première arrivée de la visite : le bras du tourne-disque se pose, le
+// disque démarre, et au contact de l'aiguille les lettres de « Platine »
+// montent comme les barres d'un égaliseur (CSS dans main.css, sous html.intro).
+// Le script tourne AVANT le premier affichage (sinon le texte apparaîtrait
+// puis disparaîtrait) et seulement au chargement initial de la page : pas en
+// navigation interne, pas deux fois par visite, pas si l'utilisateur a réduit
+// les animations. Sans JavaScript, la classe n'est jamais posée → tout est
+// visible.
+const BRAND_LETTERS = [...'Platine']
+useHead({
+  script: [{
+    key: 'platine-intro',
+    tagPosition: 'head',
+    innerHTML: `(function(){try{var d=document;if(d.readyState!=='loading')return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('platine:intro'))return;sessionStorage.setItem('platine:intro','1');d.documentElement.classList.add('intro')}catch(e){}})()`
+  }]
+})
+// En quittant l'accueil : l'entrée ne doit pas se rejouer au retour.
+onBeforeUnmount(() => document.documentElement.classList.remove('intro'))
+
 // Génère un code de room court, lisible (sans caractères ambigus).
 function newRoomCode() {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -96,12 +116,27 @@ function closeWhatsNew(dontShowAgain: boolean) {
              Pas de phrase d'explication en plus : la démo à droite montre la
              file et les votes (montrer plutôt que décrire). -->
         <h1 class="flex min-w-0 flex-col gap-8 md:gap-10">
-          <span class="whitespace-nowrap pl-[0.06em] font-brand text-[clamp(3.75rem,7vw,8.5rem)] leading-[0.95] tracking-[0.06em] text-ink">Platine</span>
+          <span class="sr-only">Platine</span>
+          <span
+            aria-hidden="true"
+            class="whitespace-nowrap pl-[0.06em] font-brand text-[clamp(3.75rem,7vw,8.5rem)] leading-[0.95] tracking-[0.06em] text-ink"
+          ><span
+            v-for="(l, i) in BRAND_LETTERS"
+            :key="i"
+            class="intro-letter inline-block"
+            :style="{ '--i': i }"
+          >{{ l }}</span></span>
           <span class="sr-only"> : </span>
-          <span class="min-w-0 text-[clamp(2rem,3.4vw,3.75rem)] font-medium leading-none tracking-[-0.03em] wrap-break-word">{{ t('home.headline') }}</span>
+          <span
+            class="intro-rise min-w-0 text-[clamp(2rem,3.4vw,3.75rem)] font-medium leading-none tracking-[-0.03em] wrap-break-word"
+            style="--intro-d: calc(var(--intro-base) + 0.25s)"
+          >{{ t('home.headline') }}</span>
         </h1>
 
-        <div class="flex flex-wrap gap-3">
+        <div
+          class="intro-rise flex flex-wrap gap-3"
+          style="--intro-d: calc(var(--intro-base) + 0.35s)"
+        >
           <button
             class="inline-flex h-[50px] cursor-pointer items-center gap-2.5 rounded-[10px] bg-ink px-[22px] font-medium text-ground transition-colors hover:opacity-90"
             @click="openCreate"
@@ -119,7 +154,8 @@ function closeWhatsNew(dontShowAgain: boolean) {
         <!-- Reprendre la dernière room, si elle est encore en vie -->
         <button
           v-if="lastRoom"
-          class="group flex w-full max-w-[480px] cursor-pointer items-center gap-4 rounded-[10px] border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface"
+          style="--intro-d: calc(var(--intro-base) + 0.45s)"
+          class="intro-rise group flex w-full max-w-[480px] cursor-pointer items-center gap-4 rounded-[10px] border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface"
           @click="resumeRoom"
         >
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
