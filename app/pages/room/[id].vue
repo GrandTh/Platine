@@ -2,6 +2,7 @@
 import type { PerspectiveCamera } from 'three'
 import { emojiToCode, twemojiUrl, useEmotes } from '~/composables/useEmotes'
 import { useHistory, type HistoryItem } from '~/composables/useHistory'
+import type { ActivityItem, ActivityKind } from '~/composables/useActivity'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -106,7 +107,7 @@ const { tracks, sorted, addTrack, addMany, toggleVote, removeTrack, clearQueue, 
 
 // Membres de la room (présence + noms personnalisables, couleur par uid).
 // On attend `ready` : la room doit exister avant l'insert (FK members→rooms).
-const { members, myName, iAmMuted, rename, colorFor, moderate } = useMembers(roomId.value, uid, ready)
+const { members, myName, iAmMuted, rename, colorFor, nameFor, moderate } = useMembers(roomId.value, uid, ready)
 
 // Modération (hôte) : état de chargement par membre + action groupée.
 const moderatingUids = ref(new Set<string>())
@@ -147,6 +148,55 @@ const {
   skipCount, hasVotedSkip, quorum, active: skipActive,
   lastVoterName, lastVoterColor, toggleSkipVote, onQuorum
 } = useSkipVote(roomId.value, uid, currentTrackId, members)
+
+// Fil d'activité : « Sam a voté pour X », « Léa a ajouté Y »… déduit du temps
+// réel déjà reçu. À gauche au-dessus des emojis (md+), dans la poignée du
+// panneau du bas sur téléphone.
+const { items: activity, push: pushActivity } = useActivity(tracks, members, uid)
+function activityText(a: ActivityItem): string {
+  if (a.kind === 'voted') return t('room.activity.voted', { title: a.title })
+  if (a.kind === 'added') return t('room.activity.added', { title: a.title })
+  if (a.kind === 'addedMany') return t('room.activity.addedMany', { count: a.count })
+  return t('room.activity.joined')
+}
+const latestActivity = computed(() => activity.value.at(-1) ?? null)
+
+// ── Debug (hors production) : simule chaque évènement localement, sans rien
+// écrire en base, pour régler l'affichage sans être plusieurs dans la room.
+const debugEnabled = useRuntimeConfig().public.debug === true
+const debugOpen = ref(false)
+const debugSkip = ref<{ uid: string, count: number } | null>(null)
+let debugSkipTimer: ReturnType<typeof setTimeout> | undefined
+const DEBUG_TITLES = ['Grand large', 'Minuit pile', 'Papier peint', 'Sable chaud']
+function debugTitle() {
+  const pool = sorted.value.length ? sorted.value.map(x => x.title) : DEBUG_TITLES
+  return pool[Math.floor(Math.random() * pool.length)]!
+}
+function simulate(kind: ActivityKind | 'skip') {
+  const fake = crypto.randomUUID()
+  if (kind === 'skip') {
+    const count = Math.min((debugSkip.value?.count ?? 0) + 1, Math.max(2, quorum.value))
+    debugSkip.value = { uid: fake, count }
+    clearTimeout(debugSkipTimer)
+    debugSkipTimer = setTimeout(() => {
+      debugSkip.value = null
+    }, 6000)
+    return
+  }
+  if (kind === 'addedMany') pushActivity({ uid: fake, kind, count: 2 + Math.floor(Math.random() * 20) })
+  else if (kind === 'joined') pushActivity({ uid: fake, kind })
+  else pushActivity({ uid: fake, kind, title: debugTitle() })
+}
+
+// Popup de vote pour passer : état réel, ou simulé par le debug.
+const skipToast = computed(() => {
+  const d = debugSkip.value
+  if (d) {
+    return { name: nameFor(d.uid), color: colorFor(d.uid), count: d.count, quorum: Math.max(2, quorum.value) }
+  }
+  if (!skipActive.value || !nowPlaying.value) return null
+  return { name: lastVoterName.value || '?', color: lastVoterColor.value, count: skipCount.value, quorum: quorum.value }
+})
 
 // Emotes / réactions en temps réel (broadcast Supabase, rendu Twemoji).
 // `recentEmotes` = barre des récents (par utilisateur) ; le sélecteur « … »
@@ -796,11 +846,13 @@ async function copyLink() {
     <header class="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-2 p-5 md:p-8">
       <!-- Wordmark "Platine" centré (même logo que la home). Masqué sous sm :
            sur téléphone, la ligne du haut garde la place pour le code room.
-           Masqué aussi de lg à xl panneau ouvert : recentré sur la zone libre,
-           il chevauchait les boutons de gauche (retour, code, mode). -->
+           Masqué aussi sous 1440px panneau ouvert : recentré sur la zone libre,
+           il chevauchait les boutons de gauche (retour, code, mode). Seuil
+           mesuré avec le libellé de mode le plus long (« Each on their
+           device ») : il touchait encore à 1280. -->
       <p
         class="pointer-events-auto absolute left-1/2 top-7 hidden -translate-x-1/2 items-center gap-2 text-lg font-semibold text-ink sm:flex md:top-10"
-        :class="[panelShiftClass, panelCollapsed ? '' : 'lg:hidden xl:flex']"
+        :class="[panelShiftClass, panelCollapsed ? '' : 'lg:hidden min-[1440px]:flex']"
       >
         <PlatineMark class="size-5" />
         Platine
@@ -896,26 +948,26 @@ async function copyLink() {
     <!-- ───────── Toast de vote pour skip (partagé, tous) ───────── -->
     <Transition name="skip-toast">
       <div
-        v-if="skipActive && nowPlaying"
-        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[320px] max-w-[90vw] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 md:top-24"
+        v-if="skipToast"
+        class="pointer-events-auto absolute left-1/2 top-20 z-40 w-[380px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 md:top-24"
         :class="panelShiftClass"
       >
         <div class="flex items-center gap-2">
           <span
             class="size-2.5 shrink-0 rounded-full"
-            :style="{ backgroundColor: lastVoterColor }"
+            :style="{ backgroundColor: skipToast.color }"
           />
           <p class="min-w-0 flex-1 truncate text-sm font-medium text-ink">
-            {{ t('room.skipToastTitle', { name: lastVoterName || '?' }) }}
+            {{ t('room.skipToastTitle', { name: skipToast.name }) }}
           </p>
-          <span class="shrink-0 font-mono text-xs tabular-nums text-ink-2">{{ skipCount }}/{{ quorum }}</span>
+          <span class="shrink-0 font-mono text-xs tabular-nums text-ink-2">{{ skipToast.count }}/{{ skipToast.quorum }}</span>
         </div>
 
         <!-- Barre de progression du vote -->
         <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
           <div
             class="h-full w-full origin-left rounded-full bg-album transition-transform duration-300"
-            :style="{ transform: `scaleX(${Math.min(1, skipCount / quorum)})` }"
+            :style="{ transform: `scaleX(${Math.min(1, skipToast.count / skipToast.quorum)})` }"
           />
         </div>
 
@@ -1169,6 +1221,58 @@ async function copyLink() {
       class="fixed inset-0 z-20"
       @click="emotePickerOpen = false"
     />
+    <!-- Fil d'activité (md+) : au-dessus de la barre d'emojis, la plus récente
+         en bas. Chaque ligne s'efface seule après quelques secondes. Sur
+         téléphone, la dernière ligne s'affiche dans la poignée du panneau. -->
+    <TransitionGroup
+      tag="ul"
+      name="activity"
+      aria-live="polite"
+      class="pointer-events-none absolute left-8 z-30 hidden max-w-[min(22rem,calc(100vw-4rem))] flex-col items-start gap-1.5 md:bottom-[20.75rem] md:flex lg:bottom-[11.25rem] xl:bottom-[4.5rem]"
+    >
+      <li
+        v-for="a in activity"
+        :key="a.id"
+        class="max-w-full truncate rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink-2"
+      >
+        <span
+          class="font-medium"
+          :style="{ color: colorFor(a.uid) }"
+        >{{ nameFor(a.uid) }}</span>
+        {{ activityText(a) }}
+      </li>
+    </TransitionGroup>
+
+    <!-- Debug (hors production) : simule chaque évènement localement. -->
+    <div
+      v-if="debugEnabled"
+      class="pointer-events-auto absolute left-3 top-1/2 z-50 flex -translate-y-1/2 flex-col items-start gap-1.5 md:left-8"
+    >
+      <button
+        class="cursor-pointer rounded-full border border-dashed border-caution/60 bg-surface px-3 py-1 font-mono text-xs text-caution"
+        :aria-expanded="debugOpen"
+        @click="debugOpen = !debugOpen"
+      >
+        debug
+      </button>
+      <template v-if="debugOpen">
+        <button
+          v-for="b in ([
+            ['voted', 'Simuler : vote'],
+            ['added', 'Simuler : ajout'],
+            ['addedMany', 'Simuler : import playlist'],
+            ['joined', 'Simuler : arrivée'],
+            ['skip', 'Simuler : vote pour passer']
+          ] as const)"
+          :key="b[0]"
+          class="cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2 transition hover:bg-surface-3 hover:text-ink"
+          @click="simulate(b[0])"
+        >
+          {{ b[1] }}
+        </button>
+      </template>
+    </div>
+
     <!-- Barre des emotes récentes + bouton « … » (tous les emojis).
          Mobile : horizontale, juste sous le titre du lecteur (top = haut du
          lecteur 5rem + hauteur 16:9 de sa largeur + bloc titre/artiste) → ne
@@ -1261,11 +1365,32 @@ async function copyLink() {
         </button>
 
         <!-- Poignée de drag (mobile / tablette portrait uniquement) -->
+        <!-- Téléphone : la dernière activité remplace la poignée le temps de
+             s'afficher (même hauteur → le panneau replié ne bouge pas). -->
         <div
-          class="mb-3 flex shrink-0 cursor-grab touch-none justify-center lg:hidden"
+          class="flex h-[1.125rem] shrink-0 cursor-grab touch-none items-center justify-center lg:hidden"
           @pointerdown="onSheetDown"
         >
-          <span class="h-1.5 w-10 rounded-full bg-line-strong" />
+          <span
+            class="h-1.5 w-10 rounded-full bg-line-strong"
+            :class="latestActivity ? 'hidden md:block' : ''"
+          />
+          <Transition
+            name="activity-line"
+            mode="out-in"
+          >
+            <p
+              v-if="latestActivity"
+              :key="latestActivity.id"
+              class="truncate px-2 text-xs text-ink-2 md:hidden"
+            >
+              <span
+                class="font-medium"
+                :style="{ color: colorFor(latestActivity.uid) }"
+              >{{ nameFor(latestActivity.uid) }}</span>
+              {{ activityText(latestActivity) }}
+            </p>
+          </Transition>
         </div>
 
         <!-- Onglets écrits (comme la maquette) : soulignés quand actifs, compteur
@@ -2089,6 +2214,35 @@ async function copyLink() {
 }
 
 /* Apparition/disparition du toast de vote skip */
+/* Fil d'activité : apparition par le bas, disparition en fondu. */
+.activity-enter-active,
+.activity-leave-active,
+.activity-line-enter-active,
+.activity-line-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.activity-enter-from,
+.activity-line-enter-from {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+.activity-leave-to,
+.activity-line-leave-to {
+  opacity: 0;
+}
+.activity-move {
+  transition: transform 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-enter-active,
+  .activity-leave-active,
+  .activity-line-enter-active,
+  .activity-line-leave-active,
+  .activity-move {
+    transition: none;
+  }
+}
+
 .skip-toast-enter-active,
 .skip-toast-leave-active {
   transition: opacity 0.25s ease, transform 0.25s ease;

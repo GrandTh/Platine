@@ -75,6 +75,36 @@ test.describe('Room en direct', () => {
     await host.context.close()
   })
 
+  test('fil d’activité : arrivée, vote et ajout d’un invité chez l’hôte', async ({ browser }) => {
+    const host = await newUser(browser)
+    const code = await createRoom(host.page)
+    await addTrack(host.page, A)
+    await addTrack(host.page, B)
+    const feed = host.page.locator('ul[aria-live="polite"]')
+
+    const guest = await newUser(browser)
+    await goto(guest.page, `/room/${code}`)
+    await expect(nowPlayingRow(guest.page)).toContainText(A)
+    await expect(feed).toContainText('a rejoint la room')
+
+    const rowB = queuePanel(guest.page).locator('li.group', { hasText: B })
+    await rowB.getByRole('button', { pressed: false }).click()
+    await expect(feed).toContainText(`a voté pour « ${B} »`)
+
+    // L'ajout ne compte pas en plus le vote automatique de l'ajouteur.
+    await addTrack(guest.page, C)
+    await expect(feed).toContainText(`a ajouté « ${C} »`)
+    await expect(feed).not.toContainText(`a voté pour « ${C} »`)
+
+    // Le nom affiché est un nom d'animal, plus « User-XXXX ».
+    await expect(feed).not.toContainText('User-')
+    // Ses propres actions ne s'affichent pas chez soi.
+    await expect(guest.page.locator('ul[aria-live="polite"]')).not.toContainText(`« ${C} »`)
+
+    await guest.context.close()
+    await host.context.close()
+  })
+
   test('clics rapides sur le vote : affichage immédiat, un seul appel serveur', async ({ browser }) => {
     const host = await newUser(browser)
     const code = await createRoom(host.page)

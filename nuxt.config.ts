@@ -24,7 +24,12 @@ export default defineNuxtConfig({
     youtubeApiKey: process.env.YOUTUBE_API_KEY ?? '',
     // Allowlist des emails admin (séparés par des virgules) autorisés sur /admin.
     // Vérifiée côté serveur dans requireAdmin (en plus de la session + 2FA aal2).
-    adminEmails: process.env.ADMIN_EMAILS ?? ''
+    adminEmails: process.env.ADMIN_EMAILS ?? '',
+    public: {
+      // Boutons de debug de la room (simulation d'évènements) : partout sauf
+      // en production Vercel (VERCEL_ENV est fixé au build par Vercel).
+      debug: process.env.VERCEL_ENV !== 'production'
+    }
   },
 
   routeRules: {

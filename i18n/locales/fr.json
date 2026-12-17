@@ -87,7 +87,13 @@
     "tvMode": "Mode TV",
     "tvExit": "Quitter le mode TV",
     "tvIdle": "En attente de musique…",
-    "moreEmotes": "Plus d'emojis"
+    "moreEmotes": "Plus d'emojis",
+    "activity": {
+      "voted": "a voté pour « {title} »",
+      "added": "a ajouté « {title} »",
+      "addedMany": "a ajouté {count} titres",
+      "joined": "a rejoint la room"
+    }
   },
   "panel": {
     "search": "Recherche",

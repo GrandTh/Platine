@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COLOR_PALETTE, shortId, userColor } from '~/composables/useUserColor'
+import { COLOR_PALETTE, funName, userColor } from '~/composables/useUserColor'
 
 describe('userColor (couleur fixe par personne)', () => {
   it('donne toujours la même couleur pour un même uid', () => {
@@ -26,8 +26,23 @@ describe('userColor (couleur fixe par personne)', () => {
   })
 })
 
-describe('shortId', () => {
-  it('nom de repli « User-XXXX » à partir des 4 premiers caractères', () => {
-    expect(shortId('ab12cd34-...')).toBe('User-AB12')
+describe('funName', () => {
+  it('stable pour un même uid, et même animal en FR et en EN', () => {
+    const uid = 'ab12cd34-5678'
+    expect(funName(uid)).toBe(funName(uid))
+    expect(funName(uid, 'fr')).toMatch(/^\S.* \S+$/)
+    expect(funName(uid, 'en')).toMatch(/^[A-Z]\w* [A-Z]/)
+  })
+
+  it('variété : des noms différents pour des uids différents', () => {
+    const names = new Set(Array.from({ length: 200 }, (_, i) => funName(`uid-${i}-x`)))
+    expect(names.size).toBeGreaterThan(150)
+  })
+
+  it('jamais plus de 24 caractères (limite des pseudos)', () => {
+    for (let i = 0; i < 2000; i++) {
+      expect(funName(`u${i}`, 'fr').length).toBeLessThanOrEqual(24)
+      expect(funName(`u${i}`, 'en').length).toBeLessThanOrEqual(24)
+    }
   })
 })

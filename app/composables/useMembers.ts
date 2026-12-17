@@ -1,12 +1,13 @@
 import type { Ref } from 'vue'
-import { userColor, shortId } from '~/composables/useUserColor'
+import { userColor, funName } from '~/composables/useUserColor'
 
 /**
  * Membres d'une room (présence + nom), en temps réel via Supabase.
  *
  * - À l'arrivée : upsert de sa propre ligne ; un heartbeat rafraîchit
  *   `last_seen` (présence). On considère "présent" = vu il y a < 1 min.
- * - Le nom est personnalisable (rename) ; sinon on affiche un ID court.
+ * - Le nom est personnalisable (rename) ; sinon un nom d'animal déduit de
+ *   l'uid (« Loutre cosmique »), dans la langue de l'interface.
  * - Couleur : fixe par personne, déduite de son uid (hash). Elle ne bouge
  *   jamais (rechargement, départs, arrivées) ; deux personnes peuvent tomber
  *   sur la même couleur, compromis accepté pour la stabilité.
@@ -45,6 +46,7 @@ export interface Member {
 
 export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
   const supabase = useSupabaseClient()
+  const { locale } = useI18n()
   const rows = ref<DbMember[]>([])
   // Horodatage réactif : force le recalcul de `members` à intervalle régulier
   // pour que les membres partis (last_seen périmé) disparaissent tout seuls.
@@ -63,7 +65,7 @@ export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
     return present
       .map(m => ({
         uid: m.uid,
-        name: m.name?.trim() || shortId(m.uid),
+        name: m.name?.trim() || funName(m.uid, locale.value),
         color: userColor(m.uid),
         isSelf: m.uid === uid,
         muted: m.muted === true
@@ -71,7 +73,12 @@ export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
       .sort((a, b) => (a.isSelf ? -1 : b.isSelf ? 1 : a.name.localeCompare(b.name)))
   })
 
-  const myName = computed(() => members.value.find(m => m.isSelf)?.name ?? shortId(uid))
+  const myName = computed(() => members.value.find(m => m.isSelf)?.name ?? funName(uid, locale.value))
+
+  // Nom d'un participant par son uid, présent ou parti (fil d'activité).
+  function nameFor(targetUid: string): string {
+    return members.value.find(m => m.uid === targetUid)?.name ?? funName(targetUid, locale.value)
+  }
 
   // Mon propre droit d'ajout retiré par l'hôte (réactif via le realtime members).
   const iAmMuted = computed(() => members.value.find(m => m.isSelf)?.muted ?? false)
@@ -226,5 +233,5 @@ export function useMembers(roomId: string, uid: string, ready: Ref<boolean>) {
     leave()
   })
 
-  return { members, myName, iAmMuted, rename, colorFor, moderate }
+  return { members, myName, iAmMuted, rename, colorFor, nameFor, moderate }
 }
