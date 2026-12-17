@@ -1,20 +1,16 @@
 <script setup lang="ts">
 /**
- * Rendu du changelog, bilingue. Partagé par la modale « Nouveautés » et la page
- * /nouveautes. Source : utils/changelog.ts.
+ * Rendu du changelog, bilingue, pour la page /nouveautes.
+ * Source : utils/changelog.ts.
  *
  * Les NOUVEAUTÉS sont détaillées ; les corrections (bugs/sécu/perf) sont
  * regroupées en UNE ligne générique (`fixes: true`), jamais détaillées.
  */
 import { CHANGELOG } from '~/utils/changelog'
 
-/** `latestOnly` → n'affiche que la dernière version (modale « Nouveautés »).
- *  Par défaut : tout le changelog (page /nouveautes). */
-const props = defineProps<{ latestOnly?: boolean }>()
-
 const { t, locale } = useI18n()
 const isFr = computed(() => locale.value === 'fr')
-const entries = computed(() => props.latestOnly ? CHANGELOG.slice(0, 1) : CHANGELOG)
+const entries = CHANGELOG
 
 function txt(i: { fr: string, en?: string }) {
   return !isFr.value && i.en ? i.en : i.fr

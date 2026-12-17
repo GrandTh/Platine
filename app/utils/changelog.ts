@@ -4,9 +4,8 @@
  * À CHAQUE LIVRAISON : ajouter une entrée EN HAUT du tableau (la plus récente
  * en premier). `APP_VERSION` en découle automatiquement (= 1ʳᵉ entrée), et c'est
  * elle qui :
- *   - s'affiche dans le footer de la home (« v1.2.0 ») ;
- *   - déclenche la modale « Nouveautés » (comparée à la dernière vue, stockée
- *     dans localStorage) — cf. WhatsNewModal + index.vue.
+ *   - s'affiche dans le pied de page (« v1.2.0 ») ;
+ *   - est la première entrée de la page /nouveautes.
  *
  * Pas besoin de tag git / config Vercel : la version vit ici, embarquée au build.
  * (Garder `package.json` "version" synchro est optionnel, pour la propreté.)

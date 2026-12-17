@@ -16,19 +16,12 @@ test.describe('Accueil', () => {
     await context.close()
   })
 
-  test('premier passage : la modale « Nouveautés » s’affiche puis se ferme', async ({ browser }) => {
+  test('premier passage : pas de modale « Nouveautés » à l’arrivée', async ({ browser }) => {
     const { page, context } = await newUser(browser, {}, { firstVisit: true })
     await goto(page, '/')
-    const gotIt = page.getByRole('button', { name: 'Compris' })
-    await expect(gotIt).toBeVisible()
-    await gotIt.click()
-    await expect(gotIt).toHaveCount(0)
-    await page.getByRole('button', { name: 'Créer une room' }).click()
-    await expect(page.getByRole('button', { name: /Chacun son ordi/ })).toBeVisible()
-    // Vue pour cette version : ne revient pas au rechargement.
-    await goto(page, '/')
     await expect(page.getByRole('button', { name: 'Créer une room' })).toBeVisible()
-    await expect(gotIt).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByText('Quoi de neuf')).toHaveCount(0)
     await context.close()
   })
 

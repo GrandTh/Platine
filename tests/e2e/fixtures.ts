@@ -24,12 +24,9 @@ export async function newUser(
     ...opts,
     extraHTTPHeaders: { 'x-vercel-forwarded-for': `10.${rnd()}.${rnd()}.${rnd()}` }
   })
-  // Un nouveau contexte = un premier visiteur : l'accueil ouvrirait la modale
-  // « Nouveautés » par-dessus tout. On la marque comme vue, sauf pour le test
-  // qui vérifie justement son affichage (firstVisit).
-  if (!firstVisit) {
-    await context.addInitScript(() => localStorage.setItem('platine:whatsnew:off', '1'))
-  }
+  // Nouveau contexte = premier visiteur (rien en mémoire). firstVisit est
+  // gardé pour la lisibilité des tests qui le précisent.
+  void firstVisit
   await stubExternal(context)
   const page = await context.newPage()
   return { context, page }

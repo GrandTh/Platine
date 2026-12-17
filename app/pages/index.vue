@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { APP_VERSION } from '~/utils/changelog'
-
 const { t } = useI18n()
 
 // ── Entrée du site ──
@@ -83,24 +81,6 @@ function fmtQueueTime(s: number) {
   const h = Math.floor(s / 3600)
   const m = Math.round((s % 3600) / 60)
   return h ? `${h} h ${m.toString().padStart(2, '0')}` : `${m} min`
-}
-
-// --- Modale « Nouveautés » ---
-// Affichée une fois par version non encore vue, sauf si désactivée par l'user.
-const WN_SEEN = 'platine:whatsnew:seen'
-const WN_OFF = 'platine:whatsnew:off'
-const showWhatsNew = ref(false)
-
-onMounted(() => {
-  const off = localStorage.getItem(WN_OFF) === '1'
-  const seen = localStorage.getItem(WN_SEEN)
-  if (!off && seen !== APP_VERSION) showWhatsNew.value = true
-})
-
-function closeWhatsNew(dontShowAgain: boolean) {
-  showWhatsNew.value = false
-  localStorage.setItem(WN_SEEN, APP_VERSION)
-  if (dontShowAgain) localStorage.setItem(WN_OFF, '1')
 }
 </script>
 
@@ -268,11 +248,5 @@ function closeWhatsNew(dontShowAgain: boolean) {
         </button>
       </div>
     </div>
-
-    <!-- ───────── Modale : Nouveautés (à l'arrivée si nouvelle version) ───────── -->
-    <WhatsNewModal
-      :open="showWhatsNew"
-      @close="closeWhatsNew"
-    />
   </div>
 </template>

@@ -31,11 +31,8 @@
     "support": "Soutenir le projet"
   },
   "whatsNew": {
-    "title": "Quoi de neuf ?",
     "subtitle": "Les dernières mises à jour de Platine.",
     "pageTitle": "Nouveautés",
-    "dontShow": "Ne plus afficher",
-    "gotIt": "Compris",
     "featureLabel": "Nouveau",
     "fixesLabel": "Améliorations",
     "fixesLine": "Corrections de bugs et améliorations de performance.",
