@@ -1,5 +1,8 @@
 /**
- * Toggle d'un vote sur un morceau (insert/delete anon bloqués par la RLS).
+ * Vote sur un morceau (insert/delete anon bloqués par la RLS).
+ * Avec `voted` (booléen) : fixe l'état voulu, idempotent (le client débounce
+ * les rafales de clics et n'envoie que l'état final). Sans : toggle (ancien
+ * comportement, gardé pour les clients pas encore rechargés).
  * Rate limit IP + membre actif requis. 1 vote max par (morceau, utilisateur).
  */
 import { serverSupabaseServiceRole } from '#supabase/server'
@@ -12,6 +15,7 @@ export default defineEventHandler(async (event): Promise<{ voted: boolean }> => 
   const roomId = (body?.roomId as string | undefined)?.trim()
   const uid = (body?.uid as string | undefined)?.trim()
   const trackId = (body?.trackId as string | undefined)?.trim()
+  const want = typeof body?.voted === 'boolean' ? body.voted as boolean : undefined
   if (!roomId || !uid || !trackId) {
     throw createError({ statusCode: 400, statusMessage: 'roomId, uid et trackId requis' })
   }
@@ -37,7 +41,9 @@ export default defineEventHandler(async (event): Promise<{ voted: boolean }> => 
     .eq('track_id', trackId)
     .eq('voter_id', uid)
     .maybeSingle()
-  if (existing) {
+  const target = want ?? !existing
+  if (target === !!existing) return { voted: target } // déjà dans l'état voulu
+  if (!target) {
     await supabase.from('votes').delete().eq('track_id', trackId).eq('voter_id', uid)
     return { voted: false }
   }

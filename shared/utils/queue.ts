@@ -47,3 +47,16 @@ export function compareQueue(a: QueueSortKey, b: QueueSortKey, seed?: string | n
 export function skipQuorum(memberCount: number): number {
   return Math.max(1, Math.ceil(memberCount / 2))
 }
+
+/**
+ * Votants affichés = votants connus du serveur, corrigés par l'intention
+ * locale de l'utilisateur (vote en attente d'envoi). `want` indéfini : aucune
+ * intention en attente → l'état serveur tel quel.
+ */
+export function withVoteIntent(voters: string[], uid: string, want: boolean | undefined): string[] {
+  if (want === undefined) return voters
+  const has = voters.includes(uid)
+  if (want && !has) return [...voters, uid]
+  if (!want && has) return voters.filter(v => v !== uid)
+  return voters
+}

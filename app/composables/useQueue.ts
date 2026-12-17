@@ -54,6 +54,10 @@ export function useQueue(roomId: string, uid: string, shuffleSeed?: Ref<string |
 
   const rows = ref<DbTrack[]>([])
   const votesByTrack = ref<Record<string, string[]>>({})
+  // Intention de vote locale, pas encore confirmée par le serveur (trackId →
+  // voté ou non). Prime sur votesByTrack à l'affichage : un resync realtime
+  // pendant une rafale de clics ne fait plus « sauter » le bouton.
+  const voteIntent = ref<Record<string, boolean>>({})
 
   function toQueueTrack(r: DbTrack): QueueTrack {
     return {
@@ -64,7 +68,7 @@ export function useQueue(roomId: string, uid: string, shuffleSeed?: Ref<string |
       source: r.source,
       externalId: r.external_id,
       addedBy: r.added_by,
-      voters: votesByTrack.value[r.id] ?? [],
+      voters: withVoteIntent(votesByTrack.value[r.id] ?? [], uid, voteIntent.value[r.id]),
       createdAt: new Date(r.created_at).getTime(),
       duration: r.duration
     }
@@ -135,18 +139,66 @@ export function useQueue(roomId: string, uid: string, shuffleSeed?: Ref<string |
     return rows.value.some(r => r.source === source && r.external_id === externalId)
   }
 
-  async function toggleVote(trackId: string) {
-    const current = votesByTrack.value[trackId] ?? []
-    // Optimiste (le DELETE realtime filtré n'arrive pas toujours selon la
-    // config REPLICA IDENTITY). Toggle persisté via la route serveur.
-    votesByTrack.value = {
-      ...votesByTrack.value,
-      [trackId]: current.includes(uid) ? current.filter(v => v !== uid) : [...current, uid]
+  // --- Votes : affichage immédiat, envoi débouncé ---
+  // Chaque clic bascule l'intention locale (affichée tout de suite). Le serveur
+  // ne reçoit qu'UN appel, VOTE_DEBOUNCE_MS après le dernier clic, avec l'état
+  // final voulu (pas un toggle) : une rafale vote/dévote/vote = 1 requête, et
+  // un nombre pair de clics = 0 requête.
+  const VOTE_DEBOUNCE_MS = 400
+  const voteTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  const voteInflight = new Set<string>()
+
+  function serverVoted(trackId: string) {
+    return (votesByTrack.value[trackId] ?? []).includes(uid)
+  }
+
+  function dropIntent(trackId: string) {
+    if (!(trackId in voteIntent.value)) return
+    const { [trackId]: _, ...rest } = voteIntent.value
+    voteIntent.value = rest
+  }
+
+  function toggleVote(trackId: string) {
+    const voted = withVoteIntent(votesByTrack.value[trackId] ?? [], uid, voteIntent.value[trackId]).includes(uid)
+    voteIntent.value = { ...voteIntent.value, [trackId]: !voted }
+    const prev = voteTimers.get(trackId)
+    if (prev) clearTimeout(prev)
+    voteTimers.set(trackId, setTimeout(() => flushVote(trackId), VOTE_DEBOUNCE_MS))
+  }
+
+  async function flushVote(trackId: string) {
+    voteTimers.delete(trackId)
+    // Un envoi est déjà en cours : il relancera le flush à son retour.
+    if (voteInflight.has(trackId)) return
+    const want = voteIntent.value[trackId]
+    if (want === undefined) return
+    if (want === serverVoted(trackId)) {
+      dropIntent(trackId) // revenu à l'état de départ : rien à envoyer
+      return
     }
+    voteInflight.add(trackId)
     try {
-      await $fetch('/api/vote', { method: 'POST', body: { roomId, uid, trackId } })
+      const { voted } = await $fetch<{ voted: boolean }>('/api/vote', {
+        method: 'POST',
+        body: { roomId, uid, trackId, voted: want }
+      })
+      // Reflète la confirmation dans l'état serveur local (le resync realtime
+      // suivra, mais l'intention peut déjà tomber sans clignoter).
+      votesByTrack.value = {
+        ...votesByTrack.value,
+        [trackId]: withVoteIntent(votesByTrack.value[trackId] ?? [], uid, voted)
+      }
     } catch {
+      voteInflight.delete(trackId)
+      dropIntent(trackId)
       await fetchAll() // refus/échec → resync
+      return
+    }
+    voteInflight.delete(trackId)
+    // Clics pendant l'envoi sans nouveau timer : on solde ce qui reste.
+    if (!voteTimers.has(trackId)) {
+      if (voteIntent.value[trackId] === serverVoted(trackId)) dropIntent(trackId)
+      else flushVote(trackId)
     }
   }
 
@@ -250,6 +302,11 @@ export function useQueue(roomId: string, uid: string, shuffleSeed?: Ref<string |
   })
 
   onBeforeUnmount(() => {
+    // Votes encore en attente : on les envoie tout de suite (sortie de room).
+    for (const [trackId, timer] of voteTimers) {
+      clearTimeout(timer)
+      flushVote(trackId)
+    }
     if (syncTimer) clearTimeout(syncTimer)
     syncTimer = null
     if (channel) supabase.removeChannel(channel)

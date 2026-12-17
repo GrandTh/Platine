@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareQueue, seededRank, skipQuorum, type QueueSortKey } from '../../shared/utils/queue'
+import { compareQueue, seededRank, skipQuorum, type QueueSortKey, withVoteIntent } from '../../shared/utils/queue'
 
 const t = (id: string, votes: number, createdAt: number): QueueSortKey => ({ id, votes, createdAt })
 const order = (list: QueueSortKey[], seed?: string | null) =>
@@ -65,5 +65,20 @@ describe('skipQuorum (vote pour passer)', () => {
     [11, 6]
   ])('%i membre(s) → %i vote(s) requis', (members, quorum) => {
     expect(skipQuorum(members)).toBe(quorum)
+  })
+})
+
+describe('withVoteIntent', () => {
+  const base = ['a', 'b']
+  it('sans intention : état serveur tel quel', () => {
+    expect(withVoteIntent(base, 'me', undefined)).toBe(base)
+  })
+  it('intention de voter : ajoute le votant une seule fois', () => {
+    expect(withVoteIntent(base, 'me', true)).toEqual(['a', 'b', 'me'])
+    expect(withVoteIntent(['me'], 'me', true)).toEqual(['me'])
+  })
+  it('intention de dévoter : retire le votant, sans toucher aux autres', () => {
+    expect(withVoteIntent(['a', 'me', 'b'], 'me', false)).toEqual(['a', 'b'])
+    expect(withVoteIntent(base, 'me', false)).toEqual(base)
   })
 })

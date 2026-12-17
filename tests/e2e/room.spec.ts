@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { goto, queuePanel, addTrack, createRoom, expect, FAKE_TRACKS, newUser, nowPlayingRow, test, upNextTitles } from './fixtures'
 
 const [A, B, C, D] = FAKE_TRACKS.map(t => t.title) as [string, string, string, string]
@@ -74,6 +75,51 @@ test.describe('Room en direct', () => {
     await host.context.close()
   })
 
+  test('clics rapides sur le vote : affichage immédiat, un seul appel serveur', async ({ browser }) => {
+    const host = await newUser(browser)
+    const code = await createRoom(host.page)
+    await addTrack(host.page, A)
+    await addTrack(host.page, B)
+    await addTrack(host.page, C)
+
+    const guest = await newUser(browser)
+    await goto(guest.page, `/room/${code}`)
+    await expect.poll(() => upNextTitles(guest.page)).toEqual([B, C])
+
+    const calls: string[] = []
+    guest.page.on('request', (r) => {
+      if (r.url().includes('/api/vote')) calls.push(r.postData() ?? '')
+    })
+    const vote = queuePanel(guest.page).locator('li.group', { hasText: C }).locator('button[aria-pressed]')
+
+    // 5 clics en rafale (vote, dévote, vote, dévote, vote) : l'état bascule à
+    // chaque clic côté client, sans attendre le serveur.
+    for (let i = 0; i < 5; i++) {
+      await vote.click()
+      await expect(vote).toHaveAttribute('aria-pressed', i % 2 === 0 ? 'true' : 'false', { timeout: 300 })
+    }
+    expect(calls).toHaveLength(0) // rien n'est encore parti
+
+    // Une fois la rafale finie : UN appel, avec l'état final voulu.
+    await expect.poll(() => calls.length).toBe(1)
+    expect(JSON.parse(calls[0]!)).toMatchObject({ voted: true })
+    await expect.poll(() => upNextTitles(host.page)).toEqual([C, B])
+
+    // Nombre pair de clics : retour à l'état de départ, aucun appel.
+    await vote.click()
+    await vote.click()
+    await guest.page.waitForTimeout(1200)
+    expect(calls).toHaveLength(1)
+    await expect(vote).toHaveAttribute('aria-pressed', 'true')
+
+    // Rechargement : le vote est bien enregistré côté serveur.
+    await guest.page.reload()
+    await expect(queuePanel(guest.page).locator('li.group', { hasText: C }).locator('button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true')
+
+    await guest.context.close()
+    await host.context.close()
+  })
+
   test('vote pour passer : à 2 membres, un vote suffit', async ({ browser }) => {
     const host = await newUser(browser)
     const code = await createRoom(host.page)
@@ -141,6 +187,41 @@ test.describe('Room en direct', () => {
     await expect(host.page.getByRole('button', { name: /Revenir dans votre room/ })).toContainText(code)
 
     await host.context.close()
+  })
+
+  test('panneau en tiroir sur grand écran, décalage sur écran plus étroit', async ({ browser }) => {
+    // Centre horizontal de la barre de progression, une fois la transition finie.
+    const center = async (page: Page) => {
+      await page.waitForTimeout(500)
+      return page.locator('.max-w-md').first().evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return Math.round(r.left + r.width / 2)
+      })
+    }
+    const toggle = async (page: Page) => {
+      const collapse = page.getByRole('button', { name: 'Réduire le panneau' })
+      if (await collapse.isVisible()) await collapse.click()
+      else await page.getByRole('button', { name: 'Afficher le panneau' }).click()
+    }
+
+    // 1920×1000 : la scène tient à gauche du panneau → rien ne bouge.
+    const wide = await newUser(browser, { viewport: { width: 1920, height: 1000 } })
+    await createRoom(wide.page)
+    await addTrack(wide.page, A)
+    const open = await center(wide.page)
+    expect(open).toBe(960)
+    await toggle(wide.page)
+    expect(await center(wide.page)).toBe(open)
+    await wide.context.close()
+
+    // 1280×800 : pas la place → la scène se recentre à gauche du panneau.
+    const narrow = await newUser(browser, { viewport: { width: 1280, height: 800 } })
+    await createRoom(narrow.page)
+    await addTrack(narrow.page, A)
+    expect(await center(narrow.page)).toBe(440)
+    await toggle(narrow.page)
+    expect(await center(narrow.page)).toBe(640)
+    await narrow.context.close()
   })
 
   test('sans WebGL : la room fonctionne avec le disque 2D (pas d’erreur 500)', async ({ browser }) => {

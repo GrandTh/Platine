@@ -163,20 +163,14 @@ function onTrackClick(e: MouseEvent) {
         :class="isHost ? 'cursor-pointer' : ''"
         @click="onTrackClick"
       >
-        <!-- Remplissage et curseur bougent par transform (jamais width/left). -->
+        <!-- Remplissage par transform (jamais width/left). Au survol la barre
+             s'épaissit, sans curseur rond (il était étiré par le scale-y). -->
         <div class="relative h-1.5 w-full transition-transform group-hover:scale-y-150">
           <div class="absolute inset-0 overflow-hidden rounded-full bg-surface-3">
             <div
               class="absolute inset-0 rounded-full"
               :style="{ transform: `translateX(${(progress - 1) * 100}%)`, backgroundColor: accent }"
             />
-          </div>
-          <div
-            v-if="isHost"
-            class="absolute inset-0"
-            :style="{ transform: `translateX(${progress * 100}%)` }"
-          >
-            <div class="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100" />
           </div>
         </div>
       </div>

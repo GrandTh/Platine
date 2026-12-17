@@ -439,7 +439,7 @@ const webgl = useWebglSupport()
 
 // Ce qui est centré à l'écran (wordmark, encart de vote, barre du bas) se
 // recentre sur la zone à gauche du panneau quand il est ouvert (≥ lg).
-const panelShiftClass = computed(() => ['panel-shift', panelCollapsed.value ? '' : 'panel-shift-on'])
+const panelShiftClass = computed(() => ['panel-shift', panelCollapsed.value || drawerMode.value ? '' : 'panel-shift-on'])
 
 // Onglets du panneau (libellés écrits + compteur facultatif).
 const panelTabs = computed(() => [
@@ -602,9 +602,18 @@ const VISIBLE_H = 2 * CAM_DIST * Math.tan((45 / 2) * Math.PI / 180)
 const PANEL_PX = 400 // lg:w-[25rem]
 const DISC_RATIO = 0.71 // diamètre du disque à l'écran ≈ 0.71 × hauteur du viewport
 const viewport = ref({ w: 1440, h: 900 })
+// Mode tiroir : si l'écran est assez large pour que la scène (disque, titre,
+// progression), centrée sur TOUTE la largeur, tienne à gauche du panneau, le
+// panneau glisse par-dessus sans rien déplacer. Sinon (écran plus étroit ou
+// plus haut) la scène se recentre dans la place laissée par le panneau.
+const drawerMode = computed(() => {
+  const { w, h } = viewport.value
+  const sceneHalf = Math.max(DISC_RATIO * h, 448) / 2 // disque ou barre (max-w-md)
+  return w >= 1024 && w / 2 + sceneHalf + 24 <= w - PANEL_PX
+})
 const discTarget = computed(() => {
   const { w, h } = viewport.value
-  const panelOpen = w >= 1024 && !panelCollapsed.value
+  const panelOpen = w >= 1024 && !panelCollapsed.value && !drawerMode.value
   const avail = panelOpen ? w - PANEL_PX : w
   const scale = Math.min(1, (avail * 0.85) / (DISC_RATIO * h))
   const shiftPx = (w - avail) / 2
@@ -786,10 +795,12 @@ async function copyLink() {
     <!-- ───────── Barre du haut ───────── -->
     <header class="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-2 p-5 md:p-8">
       <!-- Wordmark "Platine" centré (même logo que la home). Masqué sous sm :
-           sur téléphone, la ligne du haut garde la place pour le code room. -->
+           sur téléphone, la ligne du haut garde la place pour le code room.
+           Masqué aussi de lg à xl panneau ouvert : recentré sur la zone libre,
+           il chevauchait les boutons de gauche (retour, code, mode). -->
       <p
         class="pointer-events-auto absolute left-1/2 top-7 hidden -translate-x-1/2 items-center gap-2 text-lg font-semibold text-ink sm:flex md:top-10"
-        :class="panelShiftClass"
+        :class="[panelShiftClass, panelCollapsed ? '' : 'lg:hidden xl:flex']"
       >
         <PlatineMark class="size-5" />
         Platine
@@ -963,22 +974,16 @@ async function copyLink() {
           @click="onTrackClick"
         >
           <!-- Piste : fond gris translucide, remplissage blanc -->
-          <!-- Remplissage et curseur bougent par transform (jamais width/left) :
-               le remplissage pleine largeur glisse dans une piste qui le rogne. -->
+          <!-- Le remplissage bouge par transform (jamais width/left) : pleine
+               largeur, il glisse dans une piste qui le rogne. Au survol la
+               barre s'épaissit ; pas de curseur rond (il était étiré par le
+               scale-y du survol). -->
           <div class="relative h-1.5 w-full origin-center transition-transform group-hover:scale-y-150">
             <div class="absolute inset-0 overflow-hidden rounded-full bg-surface-3">
               <div
                 class="absolute inset-0 rounded-full bg-album"
                 :style="{ transform: `translateX(${(progress - 1) * 100}%)` }"
               />
-            </div>
-            <!-- Curseur (handle) à la tête de lecture -->
-            <div
-              v-if="isHost"
-              class="absolute inset-0"
-              :style="{ transform: `translateX(${progress * 100}%)` }"
-            >
-              <div class="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow transition-opacity group-hover:opacity-100" />
             </div>
           </div>
         </div>
@@ -1168,7 +1173,7 @@ async function copyLink() {
          Mobile : horizontale, juste sous le titre du lecteur (top = haut du
          lecteur 5rem + hauteur 16:9 de sa largeur + bloc titre/artiste) → ne
          recouvre plus le titre. md+ : en bas à gauche. -->
-    <div class="pointer-events-auto absolute left-3 top-[calc(5rem_+_min(400px,_100vw_-_1.5rem)_*_0.5625_+_3.75rem)] z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:top-auto md:bottom-28 md:left-8 lg:bottom-8">
+    <div class="pointer-events-auto absolute left-3 top-[calc(5rem_+_min(400px,_100vw_-_1.5rem)_*_0.5625_+_3.75rem)] z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 md:top-auto md:bottom-[17rem] md:left-8 lg:bottom-[7.5rem] xl:bottom-5">
       <button
         v-for="e in recentEmotes"
         :key="e.code"
@@ -1204,7 +1209,7 @@ async function copyLink() {
          viewport → ne déborde jamais (mobile comme desktop). -->
     <EmojiPicker
       v-if="emotePickerOpen"
-      class="fixed bottom-24 left-2 z-[60] h-[min(70vh,28rem)] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-xl md:left-8 md:bottom-44 lg:bottom-24"
+      class="fixed bottom-24 left-2 z-[60] h-[min(70vh,28rem)] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-xl md:left-8 md:bottom-[21rem] lg:bottom-[11.5rem] xl:bottom-24"
       @select="onPickerSelect"
     />
 
