@@ -10,7 +10,8 @@ import type { QueueTrack } from '~/composables/useQueue'
  * votes, membres) avec l'état précédent, et chaque différence devient une
  * ligne. Ses propres actions ne s'affichent pas (on sait ce qu'on a fait).
  *
- * - Ajout : le vote automatique de l'ajouteur n'est pas compté en plus.
+ * - Ajout : le vote automatique de l'ajouteur n'est jamais annoncé (même
+ *   s'il arrive après le morceau, dans une synchro suivante).
  *   Plusieurs ajouts d'un coup (import de playlist) → une seule ligne.
  * - Les lignes s'effacent seules après LIFETIME_MS ; MAX_ITEMS au plus.
  * - Rien n'est émis pendant le chargement initial (ARM_DELAY_MS) : sinon
@@ -28,7 +29,7 @@ export interface ActivityItem {
 }
 
 const LIFETIME_MS = 5000
-const MAX_ITEMS = 3
+const MAX_ITEMS = 5
 const ARM_DELAY_MS = 2500
 
 export function useActivity(
@@ -76,8 +77,11 @@ export function useActivity(
           }
           continue
         }
+        // Le vote de l'ajouteur sur son propre morceau arrive souvent APRÈS le
+        // morceau (synchro suivante) : on ne l'annonce jamais, sinon « X a
+        // ajouté Y » était suivi de « X a voté pour Y ».
         for (const v of t.voters) {
-          if (!before.has(v) && v !== selfUid) push({ uid: v, kind: 'voted', title: t.title })
+          if (!before.has(v) && v !== selfUid && v !== t.addedBy) push({ uid: v, kind: 'voted', title: t.title })
         }
       }
       for (const [uid, added] of addedBy) {

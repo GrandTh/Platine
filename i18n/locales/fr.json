@@ -4,7 +4,6 @@
     "description": "Créez une room privée, ajoutez vos sons dans une file partagée et écoutez ensemble."
   },
   "home": {
-    "tagline": "Une room, une file partagée. Ajoutez vos sons, votez pour le suivant.",
     "create": "Créer une room",
     "join": "Rejoindre une room",
     "resumeTitle": "Revenir dans votre room",

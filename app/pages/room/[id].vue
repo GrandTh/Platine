@@ -1222,18 +1222,21 @@ async function copyLink() {
       @click="emotePickerOpen = false"
     />
     <!-- Fil d'activité (md+) : au-dessus de la barre d'emojis, la plus récente
-         en bas. Chaque ligne s'efface seule après quelques secondes. Sur
+         en bas. Texte seul, sans pastille (une ombre douce le garde lisible
+         sur le décor). Chaque ligne s'efface seule après quelques secondes ;
+         5 au plus, 3 sur les écrans peu hauts (sinon elles touchaient le titre
+         de la vidéo en haut à gauche). Sur
          téléphone, la dernière ligne s'affiche dans la poignée du panneau. -->
     <TransitionGroup
       tag="ul"
       name="activity"
       aria-live="polite"
-      class="pointer-events-none absolute left-8 z-30 hidden max-w-[min(22rem,calc(100vw-4rem))] flex-col items-start gap-1.5 md:bottom-[20.75rem] md:flex lg:bottom-[11.25rem] xl:bottom-[4.5rem]"
+      class="pointer-events-none absolute left-8 z-30 hidden max-w-[min(22rem,calc(100vw-4rem))] flex-col items-start gap-2.5 [@media(max-height:780px)]:[&>li:nth-last-child(n+4)]:hidden md:bottom-[21.5rem] md:flex lg:bottom-[12rem] xl:bottom-[5.25rem]"
     >
       <li
         v-for="a in activity"
         :key="a.id"
-        class="max-w-full truncate rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink-2"
+        class="max-w-full truncate px-2 text-sm text-ink-2 [text-shadow:0_1px_10px_rgb(0_0_0/0.75)]"
       >
         <span
           class="font-medium"
@@ -1243,10 +1246,13 @@ async function copyLink() {
       </li>
     </TransitionGroup>
 
-    <!-- Debug (hors production) : simule chaque évènement localement. -->
+    <!-- Debug (hors production) : simule chaque évènement localement. À droite
+         de la scène (à gauche il chevauchait le fil d'activité sur les écrans
+         peu hauts), juste avant le panneau ou son rail replié. -->
     <div
       v-if="debugEnabled"
-      class="pointer-events-auto absolute left-3 top-1/2 z-50 flex -translate-y-1/2 flex-col items-start gap-1.5 md:left-8"
+      class="pointer-events-auto absolute right-3 top-1/2 z-50 flex -translate-y-1/2 flex-col items-end gap-1.5"
+      :class="panelCollapsed ? 'lg:right-20' : 'lg:right-[26.5rem]'"
     >
       <button
         class="cursor-pointer rounded-full border border-dashed border-caution/60 bg-surface px-3 py-1 font-mono text-xs text-caution"

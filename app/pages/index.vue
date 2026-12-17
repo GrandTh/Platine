@@ -91,17 +91,15 @@ function closeWhatsNew(dontShowAgain: boolean) {
     <!-- Hero : promesse + actions à gauche, démo d'une room à droite -->
     <main class="mx-auto grid w-full max-w-[1920px] flex-1 grid-cols-1 items-center gap-12 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-6 xl:gap-24 xl:px-16">
       <div class="flex min-w-0 flex-col gap-7">
-        <!-- Le nom de marque au-dessus de la promesse, dans la police du logo
-             d'origine (Gyanko), en blanc : on sait tout de suite qu'on est
-             sur Platine, sans revenir au grand dégradé d'avant la refonte. -->
-        <h1 class="flex min-w-0 flex-col gap-4 md:gap-5">
-          <span class="pl-[0.1em] font-[Gyanko] text-[clamp(2.25rem,3.6vw,3.75rem)] leading-none tracking-[0.1em] text-ink">Platine</span>
+        <!-- Le nom en très grand, dans la police du logo d'origine (Gyanko), et la
+             promesse en dessous : on sait tout de suite qu'on est sur Platine.
+             Pas de phrase d'explication en plus : la démo à droite montre la
+             file et les votes (montrer plutôt que décrire). -->
+        <h1 class="flex min-w-0 flex-col gap-8 md:gap-10">
+          <span class="whitespace-nowrap pl-[0.06em] font-brand text-[clamp(3.75rem,7vw,8.5rem)] leading-[0.95] tracking-[0.06em] text-ink">Platine</span>
           <span class="sr-only"> : </span>
-          <span class="min-w-0 text-[clamp(3.5rem,7.5vw,9.5rem)] font-medium leading-[0.92] tracking-[-0.045em] wrap-break-word">{{ t('home.headline') }}</span>
+          <span class="min-w-0 text-[clamp(2rem,3.4vw,3.75rem)] font-medium leading-none tracking-[-0.03em] wrap-break-word">{{ t('home.headline') }}</span>
         </h1>
-        <p class="max-w-[480px] text-lg leading-relaxed text-ink-2 md:text-[19px] xl:text-[21px]">
-          {{ t('home.tagline') }}
-        </p>
 
         <div class="flex flex-wrap gap-3">
           <button

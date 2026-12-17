@@ -4,7 +4,6 @@
     "description": "Create a private room, add your tracks to a shared queue and listen together."
   },
   "home": {
-    "tagline": "One room, one shared queue. Add your tracks, vote for the next one.",
     "create": "Create a room",
     "join": "Join a room",
     "resumeTitle": "Back to your room",

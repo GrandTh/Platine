@@ -19,6 +19,8 @@
   --font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  /* Police du logo, réservée au nom « Platine » en très grand (accueil). */
+  --font-brand: 'Gyanko', 'Inter Tight', ui-sans-serif, sans-serif;
 
   --shadow-lift: 0 24px 48px rgb(0 0 0 / 0.45);
   --shadow-cover: 0 30px 80px rgb(0 0 0 / 0.6);
