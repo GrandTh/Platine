@@ -1,7 +1,8 @@
 <script setup>
 const { t, locale } = useI18n()
 const route = useRoute()
-const ogImage = 'https://platine.live/og.png'
+// ?v= : à incrémenter quand l'image change, sinon Discord & co gardent l'ancienne.
+const ogImage = 'https://platine.live/og.png?v=2'
 
 // URL canonique de la page courante (sans slash final pour la racine).
 const canonical = computed(() => `https://platine.live${route.path === '/' ? '' : route.path}`)

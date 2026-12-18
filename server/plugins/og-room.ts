@@ -10,9 +10,9 @@
  * la room. N'affecte pas l'expérience utilisateur (juste le <head> du document).
  */
 const SITE = 'https://platine.live'
-const TITLE = 'Platine — Écoutez ensemble'
+const TITLE = 'Platine : écoutez ensemble'
 const DESCRIPTION = 'Créez une room privée, ajoutez vos sons dans une file partagée et écoutez ensemble.'
-const IMAGE = `${SITE}/og.png`
+const IMAGE = `${SITE}/og.png?v=2`
 
 export default defineNitroPlugin((nitro) => {
   nitro.hooks.hook('render:html', (html, { event }) => {
